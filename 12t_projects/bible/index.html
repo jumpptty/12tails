@@ -8409,10 +8409,11 @@
     font:700 14.5px/1.2 'Prompt',sans-serif; text-decoration:none; white-space:nowrap; transition:translate .15s, filter .15s}
   .news-go:hover{translate:0 -1px; filter:brightness(1.06)}
   .news-go:focus-visible, .news-later:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+  .news-acts .news-mute{margin:0 auto 0 0; justify-content:flex-start; text-align:left; font-size:12.5px}   /* a server news' tick-box (the patch pop-up's .patch-mute), left of the buttons; the news keeps its own size on big screens */
   /* what's new (user 2026-11-19): night-violet band, the wardrobe mirror with pets floating round it; tiles = halo discs and the five preset faces */
   .news-hero.is-wn{height:250px; background:radial-gradient(120% 150% at 80% 28%, #3b2b52 0%, #1b1426 46%, #0e0a13 100%)}
   .news-hero.is-wn::after{background:linear-gradient(90deg, rgba(14,10,19,.97) 0%, rgba(14,10,19,.86) 40%, rgba(14,10,19,.12) 66%, rgba(14,10,19,.3) 100%), linear-gradient(0deg, rgba(14,10,19,.8), transparent 46%)}
-  .news-hero.is-wn .news-hero-tx, .news-hero.is-cult .news-hero-tx{max-width:50%}
+  .news-hero.is-wn .news-hero-tx, .news-hero.is-cult .news-hero-tx, .news-hero.is-ttoface .news-hero-tx{max-width:50%}
   .news-hero.is-wn .news-name{font-size:28px}
   .news-pop.is-wn .news-feat-art{min-height:60px}   /* the preset faces + pills are 60 px tall: the disc tile matches, so both headings share a line */
   .nw-glow{position:absolute; right:58px; top:16px; width:230px; height:230px; border-radius:50%; background:radial-gradient(closest-side, rgba(255,214,150,.26), rgba(196,140,255,.1) 60%, transparent); z-index:2}
@@ -8457,11 +8458,22 @@
   .nc-steps{display:flex; align-items:center; gap:6px}
   .nc-steps b{display:grid; place-items:center; width:30px; height:30px; border-radius:50%; border:1.5px solid var(--gold); font:700 13px/1 'JetBrains Mono','Prompt',monospace; color:var(--gold)}
   .nc-steps i{font-style:normal; color:var(--muted)}
+  /* TTO new faces (user 2026-11-30: "use Monkey face 35 as the highlight!"): a teal band, the TTO mark, the Monkey wearing TTO face 35 (the wardrobe's
+     own render, 12tails-wardrobe pipeline/wardrobe_news_art.py) bobbing at the right, its cut collar faded into the band (the mask sits on the picture,
+     so the wrapper's shadow is not clipped); tiles = the four classes' round faces and the BB / TTO face counts */
+  .news-hero.is-ttoface{height:250px; background:radial-gradient(110% 140% at 78% 40%, #1d5464 0%, #0e2a33 48%, #071317 100%)}
+  .news-hero.is-ttoface::after{background:linear-gradient(90deg, rgba(7,19,23,.97) 0%, rgba(7,19,23,.86) 40%, rgba(7,19,23,.12) 66%, rgba(7,19,23,.3) 100%), linear-gradient(0deg, rgba(7,19,23,.8), transparent 46%)}
+  .nf-head{position:absolute; right:60px; bottom:-14px; height:262px; aspect-ratio:429 / 566; z-index:2; filter:drop-shadow(0 16px 24px rgba(0,0,0,.6)); animation:newsBob 3.8s ease-in-out infinite alternate}
+  .nf-head img{display:block; width:100%; height:100%; -webkit-mask-image:linear-gradient(#000 80%, transparent 97%); mask-image:linear-gradient(#000 80%, transparent 97%)}
+  .nf-pile{display:flex}   /* the 12 class faces overlap a little, so all fit one tile row (12 x 32 - 11 x 12 = 252 px) */
+  .nf-cls{display:block; flex:none; width:32px; height:32px; object-fit:contain; filter:drop-shadow(0 3px 5px rgba(0,0,0,.5))}
+  .nf-cls + .nf-cls{margin-left:-12px}
   @media (max-width:640px){
     .news-backdrop{padding:12px}
     .news-hero{height:auto; padding:118px 14px 18px}   /* phones: the art tucked top-right, the text flows under it; padding-top = the art's height + 16 px, so the gap stays the same however the text wraps */
     .news-hero.is-cult{height:auto; padding-top:140px}
-    .news-hero.is-wn .news-hero-tx, .news-hero.is-cult .news-hero-tx{max-width:none}
+    .news-hero.is-ttoface{height:auto; padding-top:150px}   /* the Monkey tucked top-right (140 px + 6 px), the text below him */
+    .news-hero.is-wn .news-hero-tx, .news-hero.is-cult .news-hero-tx, .news-hero.is-ttoface .news-hero-tx{max-width:none}
     .news-hero.is-wn .news-name{font-size:24px}
     .news-hero.is-wn{height:auto; padding-top:146px}   /* phones: mirror and pets tucked top-right, the text below them */
     .news-pop.is-wn .news-feat-art{min-height:44px}   /* one column: no heading to line up with */
@@ -8470,6 +8482,7 @@
     .nw-pets{right:-4px; top:0; scale:.5; transform-origin:top right}
     .nc-coins{right:6px; top:12px; translate:none; scale:.55; transform-origin:top right}
     .nc-tto{left:14px}
+    .nf-head{right:16px; top:6px; bottom:auto; height:140px}
     .news-feats.is-3{grid-template-columns:1fr}
     .news-hero-tx{position:relative; left:auto; right:auto; bottom:auto; max-width:none}   /* in the flow, 14 px in like the tiles */
     .news-name{font-size:25px}
@@ -8479,6 +8492,7 @@
     .news-acts{flex-direction:column-reverse; align-items:stretch; gap:2px; padding:12px 14px 10px}   /* the open button full width on top, ไว้ทีหลัง under it */
     .news-go{justify-content:center; padding:11px 14px}
     .news-later{padding:8px}
+    .news-acts .news-mute{margin:6px 0 2px; justify-content:center; text-align:center}   /* under ไว้ทีหลัง (the actions run bottom-up on phones) */
   }
   @media (max-width:400px){   /* narrow phones (375 / 360 px): a smaller mirror and title, so the text stays below the art */
     .news-hero.is-wn{padding-top:130px}
@@ -8892,7 +8906,7 @@
   </div>
 </div>
 
-<script src="assets.js?v=9505e53aee" id="bibleAssets"></script>
+<script src="assets.js?v=41c7acb4fb" id="bibleAssets"></script>
 <script>
 const BIBLE_ASSETS_IN = typeof BIBLE_ASSETS === "object" && BIBLE_ASSETS ? BIBLE_ASSETS : {};   // assets.js (scripts/bible_assets.js); {} when it did not load
 if (!Object.keys(BIBLE_ASSETS_IN).length) console.warn("assets.js did not load: icons, art, 3D previews and sounds are missing");
@@ -42085,6 +42099,8 @@ const PATCH_SEEN_KEY = "12t-bible-patch-seen";
 const PATCH_SERVER_NAMES = { og: "BB", tot: "ToT", tto: "TTO", reborn: "Reborn" };
 const PATCH_MUTED_KEY = "12t-bible-patch-muted";   // JSON list of the servers whose patches never open on page load (user 2026-11-18: "not all players play TTO")
 function patchMuted(){ try { const m = JSON.parse(localStorage.getItem(PATCH_MUTED_KEY) || "[]"); return Array.isArray(m) ? m : []; } catch (e) { return []; } }
+function patchMuteText(srv){ return "ไม่ได้เล่น " + SERVER_INFO[srv].full.replace(/\s*\(.*\)$/, "") + " ไม่ต้องแสดงอัปเดตแบบนี้อีก"; }   // the patch pop-up's tick-box and every server news' (user 2026-11-30)
+function patchMuteSet(srv, on){ const m = patchMuted().filter((x) => x !== srv); if (on) m.push(srv); try { localStorage.setItem(PATCH_MUTED_KEY, JSON.stringify(m)); } catch (e) {} }
 function mountPatchPopup(){
   const modal = document.getElementById("patchModal"), ok = document.getElementById("btnPatchOk"), list = document.getElementById("patchList"), btns = document.getElementById("patchHistoryBtns");
   if (!modal || !ok || !list || !PATCH_HISTORY.length) return null;
@@ -42119,7 +42135,7 @@ function mountPatchPopup(){
   };
   const show = (entries, lock) => {
     fill(entries);
-    if (mute){ const srv = entries[0].server; mute.checked = patchMuted().includes(srv); muteText.textContent = "ไม่ได้เล่น " + SERVER_INFO[srv].full.replace(/\s*\(.*\)$/, "") + " ไม่ต้องแสดงอัปเดตแบบนี้อีก"; }
+    if (mute){ const srv = entries[0].server; mute.checked = patchMuted().includes(srv); muteText.textContent = patchMuteText(srv); }
     modal.hidden = false;
     list.scrollTop = 0;   // after showing: a hidden list ignores scrollTop
     modal.querySelector(".patch-popup").focus();
@@ -42134,7 +42150,7 @@ function mountPatchPopup(){
   };
   ok.addEventListener("click", hide);
   // ticking saves at once; the changelog's แพตช์โน้ต button still opens that server's patches (box ticked), and unticking brings the page-load showing back
-  if (mute) mute.addEventListener("change", () => { const srv = shown[0].server, m = patchMuted().filter((x) => x !== srv); if (mute.checked) m.push(srv); try { localStorage.setItem(PATCH_MUTED_KEY, JSON.stringify(m)); } catch (e) {} });
+  if (mute) mute.addEventListener("change", () => patchMuteSet(shown[0].server, mute.checked));
   modal.addEventListener("click", (event) => { if (event.target === modal) hide(); });
   // capture phase: over the changelog, Escape closes only this pop-up
   document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !modal.hidden){ event.stopPropagation(); hide(); } }, true);
@@ -42243,8 +42259,28 @@ function newsCultHtml(){
     + `</ul><div class="news-acts"><button type="button" class="news-later" data-news-close>ไว้ทีหลัง</button>`
     + `<a class="news-go" href="#skill-details/common_cultBat" data-news-close>ดูเหรียญลัทธิ <span aria-hidden="true">→</span></a></div>`;
 }
+// TTO new faces (user 2026-11-30, server news: TTO visitors; "use Monkey face 35 as the highlight!"): the online wardrobe had TTO faces 23-32 and now has
+// 23-42 for every class, +10 each, 120 in all (12tails-wardrobe NOTES.md "every class's 20 TTO faces", deploy d9f00d31). The copy describes the live site,
+// not the local copy (user: "the live copy is +10 faces for all classes"). Hero = the wardrobe's own render of the Monkey wearing face 35; the button opens
+// the wardrobe, no deep link (user: "keep it plain").
+function newsTtoFacesHtml(){
+  const wardrobe = (TOOLS.find((t) => t.id === "wardrobe") || {}).href || "";
+  const img = (src, cls) => src ? `<img${cls ? ` class="${cls}"` : ""} src="${src}" alt="" loading="lazy">` : "";
+  const feat = (art, h, p) => `<li class="news-feat"><span class="news-feat-art" aria-hidden="true">${art}</span><b>${h}</b><span class="news-feat-p">${p}</span></li>`;
+  return `<div class="news-hero is-ttoface">${img(SKILL_ICONS.server_tto, "nc-tto")}<span class="nf-head" aria-hidden="true">${img(TOOL_ART.NewsTtoFaceMonkey35)}</span>`
+    + `<div class="news-hero-tx"><h2 id="newsTitle"><span class="news-kicker">ใหม่ใน TTO</span> <span class="news-name">หน้าใหม่ในห้องแต่งตัว</span></h2>`
+    + `<p class="news-count">หน้าเฉพาะ TTO ครบ <b>20</b> แบบทุกอาชีพ <span class='sk-nobr'>รวม <b>240</b> แบบ</span></p></div></div>`
+    + `<ul class="news-feats">`
+    + feat(`<span class="nf-pile">${CLASS_ORDER.map((c) => img(CLASS_HERO_ICONS[c], "nf-cls")).join("")}</span>`, "หน้าใหม่ 33-42 ทุกอาชีพ",
+      "เพิ่มให้ครบ 12 อาชีพ อาชีพละ 10 แบบ <span class='sk-nobr'>รวมหน้าใหม่ 120 แบบ</span>")
+    + feat(`<span class="nc-box"><span>BB</span><b>23</b></span><span class="nc-box"><span>TTO</span><b>20</b></span>`, "รวมอาชีพละ 43 แบบ",
+      "หน้าของ TTO ลองใส่ดูได้ แต่ดาวน์โหลดไม่ได้ <span class='sk-nobr'>เหมือนชิ้นอื่นของ TTO</span>")
+    + `</ul><div class="news-acts"><button type="button" class="news-later" data-news-close>ไว้ทีหลัง</button>`
+    + `<a class="news-go" href="${wardrobe}" target="_blank" rel="noopener" data-news-close data-news-count="/bible/#wardrobe" data-news-title="12 Tails Wardrobe">เปิดห้องแต่งตัว <span aria-hidden="true">→</span></a></div>`;
+}
 // newest first; the glossary news is the oldest general entry
 const NEWS_ITEMS = [
+  { key: "tto-faces-2026-11-30", kind: "server", server: "tto", theme: "ttoface", html: () => newsTtoFacesHtml() },
   { key: "whats-new-2026-11-19", kind: "general", theme: "wn", html: () => newsWhatsNewHtml() },
   { key: "tto-cult-coins-2026-11-19", kind: "server", server: "tto", theme: "cult", html: () => newsCultHtml() },
   { key: NEWS_POPUP.key, kind: "general", seenOn: NEWS_POPUP.tool, html: () => newsPopupHtml() },
@@ -42257,7 +42293,13 @@ function mountNewsPopup(){
   const hide = () => { if (modal.hidden) return; modal.hidden = true; if (open && !open.preview) newsRemember(open.item.key); open = null; document.removeEventListener("keydown", onKey, true); };
   card.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("[data-news-close]"); if (!a) return; if (a.dataset.newsCount && typeof goatCount === "function") goatCount(a.dataset.newsCount, a.dataset.newsTitle || ""); hide(); });   // a link still opens its page
   modal.addEventListener("click", (e) => { if (e.target === modal) hide(); });
-  return { show(item, preview){ open = { item, preview: !!preview }; card.className = "changelog-popup news-pop" + (item.theme ? " is-" + item.theme : ""); card.innerHTML = item.html(); modal.hidden = false; card.scrollTop = 0; card.focus(); document.addEventListener("keydown", onKey, true); } };
+  card.addEventListener("change", (e) => { if (open && e.target.matches && e.target.matches("[data-news-mute]")) patchMuteSet(open.item.server, e.target.checked); });   // a server news' "not playing <server>" tick = the patch pop-up's
+  const muteBox = (srv) => { const lab = document.createElement("label"), tx = patchMuteText(srv), cut = tx.indexOf(" ไม่ต้อง"), half = lab.getElementsByClassName("sk-nobr");   // two unbreakable halves: one line, or ไม่ได้เล่น … / ไม่ต้องแสดง … on phones
+    lab.className = "patch-mute news-mute"; lab.innerHTML = '<input type="checkbox" data-news-mute><span><span class="sk-nobr"></span> <span class="sk-nobr"></span></span>'; lab.firstChild.checked = patchMuted().includes(srv);
+    half[0].textContent = cut > 0 ? tx.slice(0, cut) : tx; half[1].textContent = cut > 0 ? tx.slice(cut + 1) : ""; return lab; };
+  return { show(item, preview){ open = { item, preview: !!preview }; card.className = "changelog-popup news-pop" + (item.theme ? " is-" + item.theme : ""); card.innerHTML = item.html();
+    const acts = item.kind === "server" && card.querySelector(".news-acts"); if (acts) acts.prepend(muteBox(item.server));
+    modal.hidden = false; card.scrollTop = 0; card.focus(); document.addEventListener("keydown", onKey, true); } };
 }
 function mountAutoPopups(patch, news){
   let preview = null; try { preview = new URLSearchParams(location.search).get("popup"); } catch (e) {}

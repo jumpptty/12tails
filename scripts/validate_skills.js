@@ -8071,7 +8071,9 @@ if (RUN_DAMAGE_CHECKS) {
         if (!/\.news-ring \.stg-ring\{box-shadow:0 0 0 1px #000,/.test(html)) sg("the news rings keep the black outer edge under their drop shadow"); }
       // automatic pop-ups (user 2026-11-19): one per visit (3 h apart): the newest patch notes when unseen, then NEWS_ITEMS newest first; the 3 newest
       // general news are active (a 4th drops the oldest, even unseen); a server news is skipped where that server's patch notes are muted. The glossary
-      // news (user 2026-11-16) keeps its content; What's new (wardrobe pets, skill details overhaul, presets) and the TTO Cult Coins news joined it.
+      // news (user 2026-11-16) keeps its content; What's new (wardrobe pets, skill details overhaul, presets) and the TTO Cult Coins news joined it,
+      // then the TTO new faces (user 2026-11-30: the Monkey wearing face 35, all 12 classes' faces 33-42 as on the live site, the wardrobe button); every
+      // server news carries the patch pop-up's "not playing <server>" tick-box (same text and storage).
       { const NP = has("NEWS_POPUP") ? run("NEWS_POPUP") : null, NI = has("NEWS_ITEMS") ? run("NEWS_ITEMS") : null;
         if (!NP || !NI) sg("missing NEWS_POPUP / NEWS_ITEMS");
         else {
@@ -8101,6 +8103,13 @@ if (RUN_DAMAGE_CHECKS) {
             if (["coin_cultBat", "coin_cultBison", "coin_cultPanda", "coin_cultRabbit", "coin_cultSheep"].some(k => !icons[k] || !t.includes(icons[k]))) sg("the Cult news shows the five coins");
             if (!icons.rabbit_newOrder5 || !t.includes(icons.rabbit_newOrder5) || /news-chip">New Order/.test(t)) sg("the Cult news shows New Order as its skill icon, not a text chip");
             if (!icons.server_tto || !t.includes(icons.server_tto) || !/class="ln-srain nc-rain"/.test(t)) sg("the Cult news shows the TTO logo and the rain of move icons"); }
+          const tf = NI.find(n => n.key === "tto-faces-2026-11-30");
+          if (!tf || tf.kind !== "server" || tf.server !== "tto" || NI[0] !== tf) sg("the TTO new-faces news (server tto) must be the newest NEWS_ITEMS entry");
+          else { const t = tf.html(), wardrobe = (run("TOOLS").find(x => x.id === "wardrobe") || {}).href, art = run("TOOL_ART").NewsTtoFaceMonkey35, heroes = run("CLASS_HERO_ICONS");
+            if (!wardrobe || !t.includes('href="' + wardrobe + '"') || !/target="_blank" rel="noopener"/.test(t) || /[?&](cls|face)=/.test(t)) sg("the TTO new-faces news opens the wardrobe in a new tab, no deep link (user: keep it plain)");
+            if (!art || !t.includes(art) || !icons.server_tto || !t.includes(icons.server_tto)) sg("the TTO new-faces news shows the Monkey wearing face 35 and the TTO logo");
+            if (run("CLASS_ORDER").length !== 12 || run("CLASS_ORDER").some(c => !heroes[c] || !t.includes(heroes[c]))) sg("the TTO new-faces news shows all 12 classes (the live site got faces 33-42 for every class)");
+            if (/Penguin|Whale|Bison, Chameleon/.test(t.replace(/data:[^"]+/g, ""))) sg("the TTO new-faces news describes the live site (+10 faces for every class), not the local copy"); }
           const pick = run("autoPopupPick"), gap = run("POPUP_GAP_MS"), seenList = run("newsSeenList");
           const P = [{ key: "p2", server: "tto" }], G = (k) => ({ key: k, kind: "general" }), S = { key: "s1", kind: "server", server: "tto" };
           const base = { readable: true, now: 10 * gap, last: 0, patchSeen: "p2", muted: [], newsSeen: [] }, at = (o, items) => pick(Object.assign({}, base, o), items, P);
@@ -8112,6 +8121,8 @@ if (RUN_DAMAGE_CHECKS) {
           if (!r4 || r4.item.key !== "a") sg("autoPopupPick: the newest unseen news first");
           if (r5 !== null) sg("autoPopupPick: only the 3 newest general news are active (the 4th is dropped even unseen)");
           if (!r6 || r6.item.key !== "a" || !r7 || r7.item.key !== "s1") sg("autoPopupPick: a server news is skipped where that server is muted");
+          { const tf = NI.find(n => n.key === "tto-faces-2026-11-30"), real = (muted) => pick(Object.assign({}, base, { patchSeen: run("PATCH_HISTORY")[0].key, muted }), NI);   // the real list: the patch pop-up's "ไม่ได้เล่น TAILSTOPIA" tick stores "tto"
+            const on = real([]), off = real(["tto"]); if (!on || on.item !== tf || (off && off.item.server === "tto")) sg("the TTO new-faces news shows to TTO players, and no TTO news reaches a visitor who ticked no TTO updates"); }
           if (r8 !== null) sg("autoPopupPick: nothing without storage");
           if (gap !== 3 * 3600000 || run("NEWS_GENERAL_ACTIVE") !== 3) sg("3 hours between automatic pop-ups, 3 general news active");
           if (JSON.stringify(seenList(null)) !== "[]" || JSON.stringify(seenList("status-glossary-2026-11-16")) !== '["status-glossary-2026-11-16"]' || JSON.stringify(seenList('["a","b"]')) !== '["a","b"]') sg("newsSeenList reads the old single key and the new list");
@@ -8121,6 +8132,9 @@ if (RUN_DAMAGE_CHECKS) {
           if (/newsTakesPatchSlot|newsPopupDue|attributeFilter: \["hidden"\]/.test(html)) sg("the old replace-a-patch rule and the news-after-patch chain must stay gone");
           if (!html.includes("if (popupVisitBusy()) return true;")) sg("the ☕ note stays away in a visit that showed a pop-up");
           if (!html.includes('new URLSearchParams(location.search).get("popup")')) sg("?popup=<key> previews a pop-up without recording it");
+          { const tx = run("patchMuteText"); if (tx("tto") !== "ไม่ได้เล่น Tailstopia Online ไม่ต้องแสดงอัปเดตแบบนี้อีก") sg("patchMuteText: the tick-box text");
+            if (!html.includes('const acts = item.kind === "server" && card.querySelector(".news-acts"); if (acts) acts.prepend(muteBox(item.server));') || !html.includes("patchMuteSet(open.item.server, e.target.checked)") || !html.includes("muteText.textContent = patchMuteText(srv)") || !html.includes('mute.addEventListener("change", () => patchMuteSet(shown[0].server, mute.checked))'))
+              sg("every server news pop-up and the patch pop-up share one 'not playing <server>' tick-box (patchMuteText / patchMuteSet)"); }
           if (!html.includes("const pick = o.srcs || statusRainPick(o.seed, o.icons)")) sg("statusRainHtml takes a picture list (o.srcs)");
         } }
       for (const sel of [".stg-panel", ".stg-desc", ".stg-tile:not(.is-on)", ".stg-close", ".stg-search"]) if (!html.includes(`"${sel}"`)) sg(`THEME_SURFACES lacks ${sel}`);
