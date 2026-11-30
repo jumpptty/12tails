@@ -2223,6 +2223,16 @@
   .cg-desc-ref > .cg-para.is-pagebreak,.cg-description .cg-rich-editor > div.is-pagebreak{display:block;margin:0;padding:0;font-size:0;line-height:0;color:transparent;user-select:none;break-inside:auto;overflow:hidden}
   .cg-desc-ref > .cg-para.is-pagebreak{height:0}
   .cg-desc-ref:not(.is-paged) > .cg-para.is-pagebreak{height:0 !important}   /* not paged (phones, a narrowed window): the reference page's stretch does not count */
+  /* One column (phones, a narrowed window, the side panel, the phone zoom view; user 2026-11-30: "on phone the page breaks vanish so sections run
+     together", mock D of 4, docs/superpowers/specs/2026-11-30-guide-phone-page-numbers-design.md): a page break between two sections is a fading gold
+     line with a "หน้า N" pill, N = the page that section starts on, as the desktop pager counts it (#83, #99). A first or last break stays hidden.
+     The counter is reset on the description's first line: a reset covers its later siblings, so this needs no :has and works whether or not
+     .cg-desc-ref has a box (display:contents on the guide page, its own box in the phone zoom view).
+     ponytail: N counts the author's page breaks; a section that overflows a desktop page, or a column break past the last column (it spills onto
+     the next page), puts the desktop pager one ahead (upgrade: lay the reference page out off-screen and number by where each section starts). */
+  .cg-desc-ref:not(.is-paged) > :first-child{counter-reset:cgpg 1}
+  .cg-desc-ref:not(.is-paged) > .cg-para.is-pagebreak:not(:first-child):not(:last-child){counter-increment:cgpg;position:relative;height:30px !important;margin:6px 0;overflow:visible;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gold) 55%,transparent) 30%,transparent 40%,transparent 60%,color-mix(in srgb,var(--gold) 55%,transparent) 70%,transparent) center/100% 1px no-repeat}
+  .cg-desc-ref:not(.is-paged) > .cg-para.is-pagebreak:not(:first-child):not(:last-child)::before{content:"หน้า " counter(cgpg);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:1px 10px;border:1px solid color-mix(in srgb,var(--gold) 55%,transparent);border-radius:999px;font:600 12px/16px 'Prompt',sans-serif;letter-spacing:0;color:var(--gold);white-space:nowrap}
   .cg-rich-editor:not(.is-paged) > div.is-pagebreak{height:auto !important}
   .cg-rich-editor > div.is-pagebreak::before{content:"ขึ้นหน้าใหม่";display:block;margin:3px 0 2px;padding-top:1px;border-top:1px dashed color-mix(in srgb,var(--gold) 45%,transparent);font-size:12px;line-height:18px;color:var(--muted);text-align:center;text-shadow:none}
   .cg-description.is-live .cg-rich-editor > div.is-pagebreak{position:relative;overflow:visible}   /* the live box: the mark takes no room, so the pages match the guide page's */
@@ -41144,6 +41154,7 @@ mountMenuThanks($("#launch"));   // ขอบคุณผู้ร่วมส�
 const CHANGELOG_DATA = {
   recent30Days: CHANGELOG_ARCHIVE.recent30Days,
   entries: [
+    ["2026-11-30T09:19:02Z", "feat(bible): ไกด์อาชีพบนมือถือ ตัวแบ่งหน้าเป็นเส้นทองพร้อมเลขหน้า (หน้า 2, 3, …) แต่ละส่วนจึงไม่ติดกัน"],
     ["2026-11-30T07:56:58Z", "fix(bible): จำนวนผู้อ่านไกด์สำรองสำหรับคนที่บล็อกโฆษณาครบทุกไกด์ รวมไกด์ใหม่ตั้งแต่ #107 (141 ไกด์)"],
     ["2026-11-30T07:21:39Z", "feat(bible): จำนวนผู้อ่านสกิลย้ายไปอยู่มุมขวาบนของการ์ด ตำแหน่งเดียวกันทุกสกิล (มือถืออยู่ใต้ปุ่มสกิลถัดไป)"],
     ["2026-11-30T07:20:39Z", "chore(bible): อัปเดตจำนวนผู้อ่านไกด์สำรองสำหรับคนที่บล็อกโฆษณา (CLASS_GUIDE_VIEWS) จาก GoatCounter ทั้ง 105 ไกด์"],
