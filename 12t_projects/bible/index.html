@@ -8770,8 +8770,15 @@
   .pvp-mk-core.is-av{width:calc(34px * var(--ts)); height:calc(34px * var(--ts)); margin:calc(-17px * var(--ts)) 0 0 calc(-17px * var(--ts)); border-width:calc(3px * var(--ts))}
   .pvp{--ts:1} .pvp-top{--ts:1}   /* --ts: map markers follow the token scale (set in place()); the layer swatches stay put */
   /* menu art ทัพปะทะ (LN_ART.pvpClash): the Guild War render with heroes walking and fighting on it; sizes in cqh of the map box */
-  .ln-pvp{position:relative; height:min(62vh, 620px); max-height:100%; aspect-ratio:1274 / 2048; container-type:size}
-  .ln-pvp img.bg{width:100%; height:100%; display:block; border-radius:8px; box-shadow:0 24px 50px rgba(0,0,0,.6)}
+  /* the stage shows the fort zoomed in (user 2026-12-03): a wide window, the map at 2x its height centred in it, the four edges faded into the page
+     so nothing hard meets the text or the strip; hero sizes are cqh of the window (the zoom does not blow them up) */
+  .ln-pvp-view{position:relative; width:min(54vw, 980px); height:min(72vh, 760px); max-height:100%; overflow:hidden; container-type:size;
+    -webkit-mask:linear-gradient(to right, transparent, #000 24%, #000 76%, transparent), linear-gradient(to bottom, transparent, #000 20%, #000 80%, transparent);
+    -webkit-mask-composite:source-in; mask:linear-gradient(to right, transparent, #000 24%, #000 76%, transparent), linear-gradient(to bottom, transparent, #000 20%, #000 80%, transparent); mask-composite:intersect}
+  .ln-pvp-view .ln-pvp{position:absolute; left:50%; top:50%; height:max(200%, calc(100cqw * 2048 / 1274)); aspect-ratio:1274 / 2048; translate:-50% -50%}
+  .ln-pvp{position:relative; aspect-ratio:1274 / 2048}
+  .ln-pvp img.bg{width:100%; height:100%; display:block}
+  .ln-thart .ln-pvp{container-type:size}
   .ln-pvp svg{position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none}
   .ln-pvp-u{position:absolute; left:0; top:0; width:0; height:0; will-change:transform, opacity; transition:opacity .4s}
   .ln-pvp-u .f{position:absolute; left:-1.95cqh; top:-1.95cqh; width:3.9cqh; height:3.9cqh; border-radius:50%; overflow:hidden; border:.4cqh solid #3d7bff; background:#0d0c0a; box-shadow:0 0 0 .25cqh #000, 0 .3cqh 1cqh rgba(0,0,0,.6); box-sizing:border-box}
@@ -8783,6 +8790,7 @@
   .ln-pvp-burst::before,.ln-pvp-burst::after{content:""; position:absolute; inset:0; background:radial-gradient(circle, #fff6d0 0, #ffd23f 30%, rgba(255,150,40,.6) 52%, transparent 70%); clip-path:polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 38%)}
   .ln-pvp-burst::after{transform:rotate(45deg) scale(.7)}
   .ln-thart .ln-pvp{height:100%}
+  .ln-thart .ln-pvp img.bg{border-radius:6px}
   @media (min-width:901px){ html.tool-tab .stage{padding-top:20px; padding-bottom:0} }
   .tt{display:flex; flex-direction:column; gap:10px; color:var(--text)}
   .tt-head{display:flex; align-items:flex-end; justify-content:space-between; gap:8px 20px; flex-wrap:wrap}
@@ -41486,7 +41494,7 @@ const LN_ART = {
   // วางกลยุทธ์ PVP: the Guild War render; on the stage heroes walk the real routes and fight (pvpArtStart); the thumb is the map with four still heroes
   pvpClash(mode) {
     const img = '<img class="bg" src="' + (TOOL_ART.PvpMapM988 || "") + '" alt="">';
-    if (mode === "stage") return '<div class="ln-pvp" aria-hidden="true">' + img + '<svg></svg></div>';
+    if (mode === "stage") return '<div class="ln-pvp-view" aria-hidden="true"><div class="ln-pvp">' + img + '<svg></svg></div></div>';   // zoomed into the fort, edges faded
     const still = [[.5, .62, 0], [.42, .4, 1], [.62, .5, 0], [.3, .55, 1]].map(([x, y, r], i) => '<div class="ln-pvp-u ' + (r ? "r" : "b") + '" style="transform:translate(' + x * 100 + 'cqw,' + y * 100 + 'cqh)"><span class="f"><img alt="" src="' + ((CLASS_HERO_COLORS[CLASS_ORDER[i * 3]] || [])[0] || "") + '"></span></div>').join("");
     return '<div class="ln-pvp" aria-hidden="true">' + img + still + "</div>";
   },
@@ -42004,6 +42012,7 @@ mountMenuThanks($("#launch"));   // ขอบคุณผู้ร่วมส�
 const CHANGELOG_DATA = {
   recent30Days: CHANGELOG_ARCHIVE.recent30Days,
   entries: [
+    ["2026-12-03T04:48:27Z", "feat(bible): ภาพเมนูวางกลยุทธ์ PVP ซูมเข้าใกล้ป้อม Guild War มากขึ้น ขอบจางกลืนกับพื้นหลัง"],
     ["2026-12-03T04:41:33Z", "feat(bible): วางกลยุทธ์ PVP ภาพเมนูใหม่ ทัพปะทะ (ฮีโร่เดินตามเส้นทางจริงและปะทะกันใน Guild War) แบ่งแผนที่ Victory Bridge วางเคียงกัน และไอคอนบนแผนที่ปรับขนาดตามการซูม"],
     ["2026-12-03T04:09:02Z", "feat(bible): วางกลยุทธ์ PVP แสดงสิ่งก่อสร้างภารกิจ (แกนหลัก หอคอย Life Tower ประตู) ด้วยไอคอนจากเกม ปุ่มเฟสแบบแท็บ ปุ่มไอคอน และขนาดฮีโร่ปรับตามการซูมบางส่วน"],
     ["2026-12-03T04:02:55Z", "feat(bible): เครื่องมือใหม่ วางกลยุทธ์ PVP แผนที่ PVP ทั้ง 9 แบบมองจากด้านบน วางฮีโร่ทีละเฟส ลูกศรการเคลื่อนที่ วัดระยะ โหมดนำเสนอ บันทึกและแชร์โค้ดแผน"],
