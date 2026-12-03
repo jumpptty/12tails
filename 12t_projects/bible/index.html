@@ -35,7 +35,7 @@
       ".credits-arrow", ".cg-set-rep.is-add", ".cg-set-ed .cg-gear-x", ".cg-start-opt", ".cg-cover-pick-btn", ".cg-desc-pager button", ".rsim-btn:not(.cg-btn-primary)", ".cao-toggle", ".cao-reset", ".cao-custom-icon", ".sk-ps-toggle", ".mon-races button", ".bg-tab", ".nl-kinds button", ".sk-browse-btn", ".sk-crit-btn", ".sk-enemy-info-btn", ".sk-stats-collapse", ".sk-enemy-pick", ".sk-enemy-result", ".sk-mods-btn", ".sk-enemy-imm-chip", ".sk-server-badge", ".chm-seg", ".chm-rbtn"],
     // menus, tooltips, pickers and toasts: the look's texture and edge, but their own SOLID fill, so text over the page stays readable (user 2026-10-17;
     // the enemy picker sat in "panel" and was see-through glass over the stat dials in ToT, user 2026-10-18)
-    popup: [".hub-music-pop", ".copy-note", ".donate-nudge", ".hub-theme-menu", ".cg-menu-pop", ".changelog-popup", ".mech-popup", ".donate-popup", ".rsim-tip", ".sk-suggestions", ".sk-hero-info-pop", ".sk-enemy-info-popover", ".sk-enemy-picker", ".sk-mods-popup", ".sk-target-toast", ".sk-dmg-info-pop", ".sk-stat-tooltip", ".cls-picker-menu", ".sk-mod-icon-badge", ".sk-test-panel"],
+    popup: [".hub-music-pop", ".pvp-pop", ".copy-note", ".donate-nudge", ".hub-theme-menu", ".cg-menu-pop", ".changelog-popup", ".mech-popup", ".donate-popup", ".rsim-tip", ".sk-suggestions", ".sk-hero-info-pop", ".sk-enemy-info-popover", ".sk-enemy-picker", ".sk-mods-popup", ".sk-target-toast", ".sk-dmg-info-pop", ".sk-stat-tooltip", ".cls-picker-menu", ".sk-mod-icon-badge", ".sk-test-panel"],
     // inputs, number boxes and table headers: only the look's edge colour; their solid fill keeps typing and sticky headers clean (user 2026-10-17)
     field: [".stg-search", ".stg-lck input", ".pi-lck input", ".cg-page input", ".cg-page textarea", ".cg-page .cg-gear-stat-in", ".cao-rank", ".cao-num", ".mon-search", ".nl-search", ".mon-table th", ".mon-table td:first-child", ".sk-search", ".sk-enemy-search", ".chm-field select", ".chm-field input", ".chm-count", ".chm-log-search", ".chm-fps select", ".donate-form input", ".donate-form textarea"]
   };
@@ -8617,6 +8617,147 @@
      diagrams, the tab sheet (SVG rows, scrolls itself on desktop) and the fretboard; no tool frame, like the pet page ---- */
   html.tool-tab .stage{max-width:min(1400px, 98vw)}
   html.tool-tab .tool-shell{background:none; border:0; box-shadow:none}
+  /* ---- วางกลยุทธ์ PVP (pvp-plan, user 2026-12-03): the map fills the room under the hub bar; desktop first (user: no phone work) ---- */
+  html.tool-pvp .stage{max-width:none; padding:0}
+  html.tool-pvp .tool-shell{background:none !important; border:0 !important; box-shadow:none !important}
+  .pvp{display:flex; flex-direction:column; height:calc(100dvh - var(--hub-h, 64px)); min-height:420px; font-family:'Prompt',sans-serif}
+  .pvp-top{display:flex; align-items:center; gap:8px 14px; flex-wrap:wrap; padding:8px 14px; background:linear-gradient(90deg, transparent, rgba(212,175,55,.35), transparent) left bottom / 100% 1px no-repeat}   /* boxless (user 2026-12-03) */
+  .pvp-gap{flex:1}
+  .pvp-map{font:inherit; font-size:15px; font-weight:700; padding:4px 2px; border:0; border-bottom:2px solid var(--gold); border-radius:0; background:transparent; color:var(--gold); cursor:pointer}
+  .pvp-map option{background:var(--panel); color:var(--text)}
+  .pvp-layers{display:flex; gap:5px; flex-wrap:wrap}
+  .pvp-lay{display:flex; align-items:center; gap:5px; padding:3px 2px; border:0; background:none; color:var(--text); font:inherit; font-size:12.5px; cursor:pointer; transition:transform .15s, opacity .15s}
+  .pvp-lay:hover{transform:translateY(-1px)}
+  .pvp-lay.is-off{opacity:.4}
+  .pvp-sw{width:14px; height:14px; display:grid; place-items:center}
+  .pvp-sw img{max-width:14px; max-height:14px}
+  .pvp-sw .pvp-mk{position:static; transform:none}
+
+  .pvp-chk{display:flex; align-items:center; gap:5px; font-size:13px; color:var(--text); cursor:pointer; user-select:none}
+  .pvp-btn{font:inherit; font-size:13px; padding:5px 4px; border:0; border-radius:0; background:none; color:var(--text); cursor:pointer; transition:transform .15s, color .15s}
+  .pvp-btn:hover:not(:disabled){transform:translateY(-1px); color:#fff}
+  .pvp-btn:disabled{opacity:.4; cursor:default}
+  .pvp-btn.is-on,.pvp-btn-gold{color:var(--gold); font-weight:700}
+  .pvp-btn.is-on{box-shadow:inset 0 -2px var(--gold)}
+  .pvp-del{color:#ff8a80}
+  .pvp-view{position:relative; flex:1; overflow:hidden; cursor:crosshair; touch-action:none; user-select:none; background:repeating-conic-gradient(rgba(255,255,255,.035) 0 25%, transparent 0 50%) 0 0/28px 28px}
+  .pvp-view.is-measuring{cursor:cell}
+  .pvp-view.is-dragging{cursor:grabbing}
+  .pvp-img{position:absolute; left:0; top:0; transform-origin:0 0; max-width:none; pointer-events:none; image-rendering:auto}
+  .pvp-svg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible}
+  .pvp-arrow{stroke-width:5; stroke-dasharray:10 6; stroke-linecap:round}
+  .pvp-arrow-halo{stroke:#000; stroke-width:8; opacity:.55; stroke-linecap:round}
+  .pvp-arrow.s1{stroke:#3d7bff}.pvp-arrow.s2{stroke:#ff5a4e}
+  .pvp-ghost{fill:none; stroke-width:2; stroke-dasharray:3 3; opacity:.8}
+  .pvp-ghost.s1{stroke:#3d7bff}.pvp-ghost.s2{stroke:#ff5a4e}
+  .pvp-ml{stroke:#fff; stroke-width:2.5; stroke-dasharray:6 4}
+  .pvp-ml-halo{stroke:#000; stroke-width:5; opacity:.55}
+  .pvp-ml-dot{fill:var(--gold); stroke:#000; stroke-width:1.5}
+  .pvp-ml-t{fill:#16130f; font:700 13px 'JetBrains Mono','Prompt',monospace; text-anchor:middle; paint-order:stroke; stroke:var(--gold); stroke-width:7px; stroke-linejoin:round}
+  .pvp-marks,.pvp-tokens{position:absolute; inset:0; pointer-events:none}
+  /* objective markers: fixed screen size at every zoom; the map icons are the game's, the rest plain shapes */
+  .pvp-mk{position:absolute; left:0; top:0; display:block; width:9px; height:9px; margin:-4.5px 0 0 -4.5px; border-radius:50%; border:1.5px solid #000; background:#fff; box-sizing:border-box; pointer-events:auto}
+  .pvp-mk.t1{background:#3d7bff}.pvp-mk.t2{background:#ff5a4e}
+  .pvp-mk-respawn{background:#c9b8ff}
+  .pvp-mk-spawn{width:7px; height:7px; margin:-3.5px 0 0 -3.5px; border-radius:1px; background:#9a9a9a}
+  .pvp-mk.is-ico{width:auto; height:24px; margin:-12px 0 0 -8px; border:0; background:none; border-radius:0}
+  .pvp-mk.is-ico img{height:24px; display:block; filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 1px #000)}
+  .pvp-mk-gate{width:15px; height:9px; margin:-4.5px 0 0 -7.5px; border-radius:2px; background:#d08a3c}
+  .pvp-mk-switch{width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:2px; background:#ffd23f}
+
+  .pvp-mk-turret{width:12px; height:12px; margin:-6px 0 0 -6px; background:#ff7a3c}
+  .pvp-mk-tower{width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:3px; background:#b48cff}
+  .pvp-mk-mirror{width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50% 50% 2px 2px; background:#7fe0ff}
+  .pvp-mk-warp{width:14px; height:14px; margin:-7px 0 0 -7px; background:none; border:2px solid #b48cff; box-shadow:0 0 0 1px #000}
+  /* hero tokens: the class face in a side-coloured ring, name under, the phase note over it; same size at every zoom */
+  .pvp{--tk:46px}
+  .pvp-tk{position:absolute; left:0; top:0; width:0; height:0; pointer-events:none}
+  .pvp-face{position:absolute; left:calc(var(--tk) / -2); top:calc(var(--tk) / -2); width:var(--tk); height:var(--tk); border-radius:50%; overflow:hidden; box-sizing:border-box; border:4px solid #3d7bff; background:#0d0c0a; box-shadow:0 0 0 2px #000, 0 3px 8px rgba(0,0,0,.6); pointer-events:auto; cursor:grab; transition:transform .12s}
+  .pvp-tk.s2 .pvp-face{border-color:#ff5a4e}
+  .pvp-face img{width:100%; height:100%; display:block; object-fit:cover; transform:scale(1.12)}
+  .pvp-face:hover{transform:translateY(-2px)}
+  .pvp-tk.is-sel .pvp-face{outline:2px solid var(--gold); outline-offset:2px}
+  .pvp-name{position:absolute; left:0; top:calc(var(--tk) / 2 + 2px); transform:translateX(-50%); white-space:nowrap; font-size:13px; font-weight:700; color:#fff; padding:1px 6px; border-radius:4px; background:rgba(0,0,0,.7); pointer-events:auto}
+  .pvp-tk.s1 .pvp-name{box-shadow:inset 0 -2px #3d7bff}.pvp-tk.s2 .pvp-name{box-shadow:inset 0 -2px #ff5a4e}
+  .pvp-note{position:absolute; left:0; bottom:calc(var(--tk) / 2 + 8px); transform:translateX(-50%); width:max-content; max-width:160px; padding:4px 8px; border-radius:8px; background:#f4ecdc; color:#16130f; font-size:12px; line-height:1.35; white-space:pre-wrap; overflow-wrap:anywhere; box-shadow:0 2px 6px rgba(0,0,0,.5); pointer-events:auto}
+  .pvp-note::after{content:""; position:absolute; left:50%; bottom:-5px; margin-left:-5px; border:5px solid transparent; border-bottom:0; border-top-color:#f4ecdc}
+  /* the phase bar, top middle */
+  .pvp-phasebar{display:flex; align-items:center; gap:4px}   /* in the top bar, no box (user 2026-12-03) */
+  .pvp-pb{font:inherit; font-size:14px; min-width:28px; height:30px; padding:0 6px; border:0; background:none; color:var(--text); cursor:pointer; transition:transform .15s, color .15s}
+  .pvp-pb:hover:not(:disabled){transform:translateY(-1px); color:#fff}
+  .pvp-pb:disabled{opacity:.35; cursor:default}
+  .pvp-play{color:var(--gold); font-weight:700}
+  .pvp-pn{font:700 14px 'JetBrains Mono','Prompt',monospace; color:var(--gold); min-width:84px; text-align:center}
+  .pvp-pname{font:inherit; font-size:14px; width:150px; padding:4px 2px; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; color:var(--text)}
+  .pvp-pname:focus{outline:none; border-bottom-color:var(--gold)}
+  .pvp-zoom{position:absolute; right:12px; bottom:12px; z-index:3; padding:6px 12px; border-radius:999px; border:1px solid rgba(212,175,55,.45); background:rgba(20,19,17,.85); color:var(--gold); font:600 13px 'JetBrains Mono','Prompt',monospace; cursor:pointer}
+  .pvp-zoom[hidden]{display:none}
+  .pvp-hint{position:absolute; left:12px; bottom:12px; z-index:2; padding:5px 10px; border-radius:8px; background:rgba(0,0,0,.6); color:#e8dcc4; font-size:12.5px; pointer-events:none; max-width:min(720px, 70%)}
+  .pvp-exit{display:none}
+  /* pop-ups: the class tray, the hero editor, saves, share */
+  .pvp-pop{position:absolute; z-index:5; padding:10px 12px; border-radius:12px; background:var(--panel); border:1px solid var(--line); box-shadow:0 8px 24px rgba(0,0,0,.55); color:var(--text); font-size:13px; cursor:default}
+  .pvp-side{display:flex; gap:6px; margin-bottom:8px}
+  .pvp-side button{flex:1; font:inherit; font-size:13px; padding:5px 10px; border-radius:8px; border:0; background:none; color:var(--muted); cursor:pointer}
+  .pvp-side button[data-side="1"].is-on{background:#3d7bff; border-color:#3d7bff; color:#08131f; font-weight:700}
+  .pvp-side button[data-side="2"].is-on{background:#ff5a4e; border-color:#ff5a4e; color:#1f0806; font-weight:700}
+  .pvp-tray{display:grid; grid-template-columns:repeat(6, 44px); gap:6px}
+  .pvp-tray button,.pvp-vars button{width:44px; height:44px; padding:0; border-radius:50%; overflow:hidden; border:3px solid #3d7bff; background:#0d0c0a; cursor:pointer; transition:transform .12s}
+  .pvp-tray.s2 button{border-color:#ff5a4e}
+  .pvp-tray button:hover,.pvp-vars button:hover{transform:translateY(-2px)}
+  .pvp-tray img,.pvp-vars img{width:100%; height:100%; display:block; object-fit:cover; transform:scale(1.12)}
+  .pvp-pop-ed{width:290px}
+  .pvp-ed-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:8px}
+  .pvp-ed-head b{color:var(--gold); font-size:15px}
+  .pvp-ed-head span{color:var(--muted); font-size:12px}
+  .pvp-vars{display:flex; gap:6px; margin-bottom:8px}
+  .pvp-vars button{width:40px; height:40px; border-color:var(--line)}
+  .pvp-vars button.is-on{border-color:var(--gold)}
+  .pvp-f{display:grid; gap:3px; margin-bottom:8px}
+  .pvp-f span{color:var(--muted); font-size:12px}
+  .pvp-f input,.pvp-f textarea,.pvp-slot input,.pvp-slot-new input,.pvp-code{font:inherit; font-size:13px; padding:5px 2px; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; color:var(--text); resize:vertical; box-sizing:border-box; width:100%}
+  .pvp-pop :is(input, textarea):focus{outline:none; border-bottom-color:var(--gold)}
+  .pvp-ed-row{display:flex; align-items:center; gap:8px; justify-content:space-between}
+  .pvp-pop-slots{width:440px}
+  .pvp-slot-new{display:flex; gap:6px; margin-bottom:8px}
+  .pvp-slots{display:grid; gap:6px; max-height:46vh; overflow:auto; padding:2px}
+  .pvp-slot{display:grid; grid-template-columns:1fr auto auto auto; gap:4px 6px; align-items:center}
+  .pvp-slot input{grid-column:1 / -1}
+  .pvp-slot-meta{color:var(--muted); font-size:12px}
+  .pvp-slot .pvp-btn{padding:4px 9px; font-size:12px}
+  .pvp-empty{margin:4px 0; color:var(--muted)}
+  .pvp-pop-share{width:420px}
+  .pvp-code{margin-bottom:8px; font-size:12px; word-break:break-all}
+  .pvp-msg{color:var(--gold); font-size:12px}
+  /* present mode: the map alone, bigger tokens, ← → step the phases, Esc leaves */
+  html.tool-pvp-present .hub-bar{display:none}
+  html.tool-pvp-present .pvp{position:fixed; inset:0; z-index:900; height:100dvh; background:#0d0c0a; --tk:58px}
+  html.tool-pvp-present .pvp-hint{display:none}
+  html.tool-pvp-present .pvp-top{position:absolute; top:0; left:0; right:0; z-index:4; justify-content:center; background:none; border:0; pointer-events:none}
+  html.tool-pvp-present .pvp-top > :not(.pvp-phasebar){display:none}
+  html.tool-pvp-present .pvp-name{font-size:14px}
+  html.tool-pvp-present .pvp-note{font-size:14px; max-width:200px}
+  html.tool-pvp-present .pvp-phasebar{pointer-events:auto; margin-top:6px; padding:6px 16px; border-radius:999px; background:radial-gradient(closest-side, rgba(0,0,0,.7), rgba(0,0,0,.45) 70%, transparent)}   /* a soft shade, not a box: readable over the map */
+  html.tool-pvp-present .pvp-pn{font-size:18px; min-width:110px}
+  html.tool-pvp-present .pvp-pname,html.tool-pvp-present .pvp-plabel,html.tool-pvp-present [data-pvp="padd"],html.tool-pvp-present [data-pvp="pdel"]{display:none}
+  html.tool-pvp-present .pvp-phasebar::after{content:attr(data-name); font-size:18px; font-weight:700; color:#f4ecdc}
+  html.tool-pvp-present .pvp-exit{display:block; position:absolute; top:14px; right:14px; z-index:4; font:inherit; font-size:13px; padding:6px 12px; border-radius:8px; border:1px solid var(--line); background:rgba(20,19,17,.8); color:var(--text); cursor:pointer}
+  /* phase tabs like the skill page's PRESET numbers (user 2026-12-03): one click per phase, the shown one filled gold */
+  .pvp-plabel{font-size:13px; color:var(--muted); margin-right:2px}
+  .pvp-ptabs{display:flex; gap:4px; flex-wrap:wrap; max-width:46vw}
+  .pvp-ptab{min-width:28px; height:28px; padding:0 6px; border-radius:6px; border:1px solid var(--line); background:transparent; color:var(--muted); font:700 13px 'JetBrains Mono','Prompt',monospace; cursor:pointer; transition:transform .12s, color .12s, border-color .12s}
+  .pvp-ptab:hover{color:var(--text); border-color:var(--gold); transform:translateY(-1px)}
+  .pvp-ptab.is-on{background:var(--gold); border-color:var(--gold); color:#141311}
+  .pvp-ptab:focus-visible,.pvp-ib:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+  html.tool-pvp-present .pvp-ptab{min-width:36px; height:36px; font-size:16px}
+  /* icon buttons */
+  .pvp-ib{display:inline-grid; place-items:center; width:34px; height:34px; padding:0; border-radius:8px}
+  .pvp-ib svg{display:block}
+  .pvp-ib.is-on{box-shadow:inset 0 -2px var(--gold); color:var(--gold)}
+  .pvp-play.is-on{color:var(--gold)}
+  html.tool-pvp-present .pvp-exit{display:grid; place-items:center; width:38px; height:38px; padding:0}
+  .pvp-mk-tower.t1{background:#3d7bff}.pvp-mk-tower.t2{background:#ff5a4e}
+  .pvp-mk-statue{width:13px; height:13px; margin:-6.5px 0 0 -6.5px; border-radius:3px 3px 50% 50%; background:#e8dcc4}
+  .pvp-mk-totem{width:10px; height:16px; margin:-8px 0 0 -5px; border-radius:2px; background:#ff9a3c}
   @media (min-width:901px){ html.tool-tab .stage{padding-top:20px; padding-bottom:0} }
   .tt{display:flex; flex-direction:column; gap:10px; color:var(--text)}
   .tt-head{display:flex; align-items:flex-end; justify-content:space-between; gap:8px 20px; flex-wrap:wrap}
@@ -8923,7 +9064,7 @@
   </div>
 </div>
 
-<script src="assets.js?v=41c7acb4fb" id="bibleAssets"></script>
+<script src="assets.js?v=01cf55bc99" id="bibleAssets"></script>
 <script>
 const BIBLE_ASSETS_IN = typeof BIBLE_ASSETS === "object" && BIBLE_ASSETS ? BIBLE_ASSETS : {};   // assets.js (scripts/bible_assets.js); {} when it did not load
 if (!Object.keys(BIBLE_ASSETS_IN).length) console.warn("assets.js did not load: icons, art, 3D previews and sounds are missing");
@@ -33184,6 +33325,17 @@ const TOOLS = [
     mount(root){ mountGoldenKingBugMap(root); }
   },
   {
+    id: "pvp-plan",
+    title: "วางกลยุทธ์ PVP",
+    shortTitle: "กลยุทธ์ PVP",
+    fact: () => [PVP_MAP_ORDER.length, "แผนที่"],
+    art: ["tool:PvpMapM988"],   // the Guild War render; placeholder until the user picks art (2026-12-03)
+    category: "Map",
+    icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15"/><path d="M15 6v15"/></svg>',
+    mounted: false,
+    mount(root){ mountPvpPlanner(root); }
+  },
+  {
     id: "monster-stats",
     collage: "monsterOrbit",   // drawn in code: LN_ART (user 2026-10-18, M3 of 5 mocks)
     title: "ค่าสถานะมอนสเตอร์",
@@ -33254,6 +33406,539 @@ const TOOLS = [
   }
 ];
 
+// ---- วางกลยุทธ์ PVP (TOOLS id "pvp-plan", user 2026-12-03) ----
+// A top-down PVP map to place heroes on, phase by phase. Maps: top-down renders of the 9 BB PVP scenes (TOOL_ART.PvpMap<img>, recipe
+// docs/pvp-maps/README.md); marks = [layer, x, y, team] in 0..1 picture coordinates (team 1 / 2 where the scene names it); box = the
+// picture's Unity x0, z0, x1, z1 in metres (the measuring tool). A plan = { map, heroes: [{ id, cls, v (colour 0-4), side (1 ally,
+// 2 enemy), label }], phases: [{ name, pos: { id: [x, y] }, notes: { id: text } }] }; every hero has a position in every phase.
+const PVP_MAPS = {
+  M981: {"name":"Fire Arena","img":"M981","box":[-36,-36,36,36],"marks":[["spawn",0.5405,0.5373],["spawn",0.4575,0.463],["spawn",0.4563,0.536],["spawn",0.5416,0.4642],["spawn",0.5547,0.5004],["spawn",0.4433,0.4998],["spawn",0.5,0.4444],["spawn",0.4985,0.5559],["start",0.3333,0.5],["start",0.6667,0.5],["spawn",0.5,0.5],["totem",0.5,0.9417]],"w":2048,"h":2048},
+  M982: {"name":"Battle Colosseum","img":"M982","box":[-42,-17,42,67],"marks":[["spawn",0.6053,0.3941],["spawn",0.6428,0.462],["spawn",0.6425,0.5374],["spawn",0.6038,0.6024],["spawn",0.5382,0.6411],["spawn",0.4629,0.6399],["spawn",0.3993,0.6011],["spawn",0.3593,0.5373],["spawn",0.3588,0.4624],["spawn",0.3966,0.396],["spawn",0.46,0.3523],["spawn",0.5407,0.3476],["start",0.3214,0.5357],["start",0.6786,0.5357],["start",0.3214,0.4643],["start",0.6786,0.4643],["start",0.3333,0.5],["start",0.6667,0.5]],"w":2048,"h":2048},
+  M983: {"name":"Crystal Defense","img":"M983","box":[-125,-170,125,215],"marks":[["start",0.4741,0.941],["start",0.5297,0.066],["start",0.5142,0.9413],["start",0.4944,0.0653],["start",0.4856,0.9353],["start",0.5237,0.0736],["start",0.505,0.9359],["start",0.5017,0.0727],["start",0.4954,0.9339],["start",0.5133,0.0764],["spawn",0.468,0.8599],["spawn",0.468,0.8703],["spawn",0.54,0.8599],["spawn",0.54,0.8703],["spawn",0.476,0.1377],["spawn",0.476,0.1481],["spawn",0.548,0.1377],["spawn",0.548,0.1481],["pillar",0.5,0.5273],["altar",0.516,0.0649],["altar",0.4948,0.9432],["tower",0.4312,0.8197]],"w":1330,"h":2048},
+  M984: {"name":"Steel Chaos","img":"M984","box":[-88,-88,88,88],"marks":[["turret",0.7074,0.733],["turret",0.6861,0.733],["turret",0.3886,0.7329],["turret",0.4102,0.733],["turret",0.733,0.5909],["turret",0.733,0.6108],["turret",0.733,0.3136],["turret",0.733,0.2926],["turret",0.2935,0.2639],["turret",0.315,0.2639],["turret",0.613,0.2639],["turret",0.5915,0.2639],["turret",0.267,0.4099],["turret",0.267,0.3884],["turret",0.267,0.6864],["turret",0.267,0.7079],["gate",0.7159,0.5],["gate",0.5,0.2841],["gate",0.2841,0.5],["gate",0.4489,0.7699],["gate",0.5511,0.7699],["gate",0.7699,0.5511],["gate",0.5511,0.2301],["gate",0.7699,0.4489],["gate",0.4489,0.2301],["gate",0.2301,0.4489],["gate",0.2301,0.5511],["gate",0.5,0.7159],["switch",0.4933,0.7994],["switch",0.8011,0.5],["switch",0.5,0.1989],["switch",0.1989,0.5],["switch",0.4318,0.7386],["switch",0.5682,0.7386],["switch",0.7386,0.5682],["switch",0.7386,0.4318],["switch",0.5682,0.2614],["switch",0.4318,0.2614],["switch",0.2614,0.4318],["switch",0.2614,0.5682],["switch",0.5,0.5],["start",0.9318,0.9318],["start",0.9432,0.9205],["start",0.9205,0.9432],["start",0.9205,0.0568],["start",0.9432,0.0795],["start",0.9318,0.0682],["start",0.0682,0.0682],["start",0.0568,0.0795],["start",0.0795,0.0568],["start",0.0795,0.9432],["start",0.0568,0.9205],["start",0.0682,0.9318]],"w":2048,"h":2048},
+  M985: {"name":"Desolate War","img":"M985","box":[-75,-180,75,180],"marks":[["start",0.531,0.0663],["start",0.5139,0.0657],["start",0.5484,0.0655],["start",0.5023,0.058],["start",0.5627,0.0557],["start",0.52,0.0566],["start",0.5408,0.0562],["start",0.4471,0.9443],["start",0.4667,0.9439],["start",0.4283,0.9447],["start",0.4843,0.9427],["start",0.4386,0.9349],["start",0.4731,0.9349],["start",0.456,0.9342],["flag",0.9,0.2778],["flag",0.1,0.7222],["flag",0.8743,0.6278],["flag",0.127,0.3722],["flag",0.52,0.4917],["altar",0.4574,0.9505],["altar",0.5292,0.0495]],"w":853,"h":2048},
+  M986: {"name":"Fallen Shadow","img":"M986","box":[-78,-79,78,75],"marks":[["start",0.7782,0.8439],["start",0.9394,0.5799],["warp",0.4623,0.3834],["warp",0.5948,0.4326],["warp",0.4051,0.4326],["start",0.0605,0.5794],["start",0.2212,0.8434],["start",0.359,0.0553],["start",0.8826,0.2492],["warp",0.5373,0.3833],["start",0.944,0.5543],["warp",0.5001,0.5974],["start",0.4872,0.9416],["start",0.1172,0.2495],["start",0.056,0.5539],["warp",0.3935,0.5104],["start",0.6643,0.0638],["start",0.5128,0.9416],["start",0.3349,0.0641],["warp",0.4297,0.5713],["warp",0.6079,0.5026],["start",0.1044,0.272],["start",0.8954,0.2717],["start",0.2016,0.8267],["start",0.6401,0.055],["warp",0.5706,0.5712],["start",0.7979,0.8272],["mirror",0.6674,0.0236],["mirror",0.814,0.8643],["mirror",0.1856,0.864],["tower",0.5,0.487],["mirror",0.9797,0.5731],["mirror",0.0205,0.5744],["mirror",0.5,0.9805],["mirror",0.9217,0.24],["mirror",0.3347,0.0228],["mirror",0.0776,0.2411]],"w":2048,"h":2022},
+  M987: {"name":"Victory Bridge","img":"M987","box":[-60,-350,60,350],"marks":[["respawn",0.45,0.9657,2],["respawn",0.55,0.0286,1],["respawn",0.475,0.9629,2],["start",0.525,0.8457,2],["start",0.5,0.8429,2],["start",0.475,0.1543,1],["start",0.55,0.1514,1],["respawn",0.475,0.9686,2],["respawn",0.5,0.04,1],["respawn",0.4167,0.9714,2],["respawn",0.5,0.96,2],["start",0.525,0.8514,2],["respawn",0.475,0.0371,1],["respawn",0.525,0.0314,1],["start",0.5,0.1514,1],["start",0.55,0.8486,2],["respawn",0.45,0.9714,2],["respawn",0.5833,0.0286,1],["respawn",0.525,0.0371,1],["respawn",0.5,0.0343,1],["respawn",0.475,0.0314,1],["start",0.525,0.1543,1],["start",0.45,0.8486,2],["respawn",0.55,0.9657,2],["start",0.525,0.1486,1],["start",0.45,0.8543,2],["start",0.475,0.8514,2],["respawn",0.5,0.9657,2],["start",0.5,0.1571,1],["respawn",0.525,0.9686,2],["respawn",0.525,0.9629,2],["start",0.5,0.8486,2],["respawn",0.45,0.0343,1],["start",0.55,0.1457,1],["start",0.475,0.8457,2],["start",0.5,0.8543,2],["start",0.475,0.1486,1],["respawn",0.55,0.0343,1],["start",0.5,0.1457,1],["start",0.45,0.1514,1],["altar",0.5,0.9714],["altar",0.5,0.0286],["tower",0.5,0.4429,1],["tower",0.5,0.3286,1],["tower",0.5,0.2143,1],["tower",0.5,0.5571,2],["tower",0.5,0.6714,2],["tower",0.5,0.7857,2],["statue",0.5,0.1143],["statue",0.5,0.8857]],"w":351,"h":2048},
+  M988: {"name":"Guild War","img":"M988","box":[-125,-205,130,205],"marks":[["start",0.8393,0.9339],["start",0.2788,0.0462],["switch",0.4902,0.7854],["flag",0.1765,0.3868],["start",0.7658,0.94],["switch",0.8902,0.6266],["start",0.5444,0.9547],["start",0.547,0.0372],["start",0.3592,0.9488],["flag",0.4902,0.2815],["switch",0.4902,0.2146],["start",0.4824,0.0394],["start",0.697,0.0442],["start",0.2044,0.0656],["flag",0.6063,0.5683],["flag",0.1812,0.6424],["flag",0.8039,0.6132],["gate",0.0874,0.3734],["start",0.7621,0.0488],["start",0.4861,0.9594],["switch",0.8165,0.2378],["start",0.3489,0.0418],["start",0.9207,0.9243],["start",0.227,0.9454],["start",0.1706,0.9319],["flag",0.4902,0.7185],["start",0.6935,0.9378],["gate",0.8929,0.6266],["start",0.4227,0.9553],["gate",0.4902,0.2103],["gate",0.1639,0.7656],["gate",0.4902,0.7897],["start",0.6154,0.9443],["flag",0.7992,0.3576],["start",0.6266,0.0394],["flag",0.3741,0.4317],["gate",0.8165,0.2344],["start",0.9217,0.0729],["start",0.131,0.0829],["start",0.2903,0.9507],["switch",0.0902,0.3734],["start",0.83,0.0528],["switch",0.1639,0.7622],["start",0.4151,0.039]],"w":1274,"h":2048},
+  M991: {"name":"Championship Arena","img":"M982","box":[-42,-17,42,67],"marks":[["start",0.7027,0.4414],["start",0.7021,0.5724],["start",0.6787,0.477],["start",0.6784,0.5485],["start",0.6667,0.5119],["start",0.2979,0.4395],["start",0.2973,0.5705],["start",0.3216,0.4753],["start",0.3212,0.5468],["start",0.3333,0.5119],["start",0.5,0.3078]],"w":2048,"h":2048}
+};
+const PVP_MAP_ORDER = ["M988", "M987", "M985", "M983", "M984", "M986", "M982", "M991", "M981"];
+const PVP_LAYERS = [["start", "จุดเกิด"], ["respawn", "จุดเกิดใหม่"], ["spawn", "จุดมอนสเตอร์"], ["altar", "Life Altar"], ["pillar", "Mana Pillar"],
+  ["flag", "ธง"], ["gate", "ประตู"], ["switch", "สวิตช์"], ["turret", "ป้อมปืน"], ["tower", "หอคอย"], ["statue", "รูปปั้น"], ["totem", "โทเท็ม"], ["mirror", "กระจก"], ["warp", "จุดวาร์ป"]];
+const PVP_ICON = { altar: "PvpIconAltar", pillar: "PvpIconPillar", flag: "PvpIconFlag" };   // the game's own map icons (gamegui/icons/map)
+const PVP_KEY = "12t-bible-pvp-plan", PVP_SLOTS_KEY = "12t-bible-pvp-slots", PVP_UI_KEY = "12t-bible-pvp-ui", PVP_CODE_PREFIX = "PV1";
+// generic line icons (user 2026-12-03: icons instead of words where they fit); every icon button keeps its words as title + aria-label
+const PVP_SVG = {
+  notes: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  measure: '<path d="M21.3 15.3l-6.6 6.6a1 1 0 0 1-1.4 0L2.1 10.7a1 1 0 0 1 0-1.4l6.6-6.6a1 1 0 0 1 1.4 0l11.2 11.2a1 1 0 0 1 0 1.4z"/><path d="M7.5 10.5l2 2M10.5 7.5l2 2M13.5 13.5l2 2M16.5 10.5l2 2"/>',
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
+  present: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M10 7l5 3-5 3z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+  play: '<path d="M7 4l13 8-13 8z"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="1"/>',
+  close: '<path d="M18 6L6 18M6 6l12 12"/>'
+};
+const pvpIcon = (k) => '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + PVP_SVG[k] + '</svg>';
+const PVP_LIMITS = { heroes: 120, phases: 30, label: 24, note: 200, name: 40, slots: 50 };
+const PVP_PAN_KEYS = { KeyW: [0, -1], KeyA: [-1, 0], KeyS: [0, 1], KeyD: [1, 0] };   // W A S D move the view over the map
+
+function pvpNewPlan(map){ return { map: PVP_MAPS[map] ? map : PVP_MAP_ORDER[0], heroes: [], phases: [{ name: "", pos: {}, notes: {} }] }; }
+// Cleans a stored, pasted or decoded plan: unknown map -> the first, bad heroes dropped, positions clamped to 0..1 (a missing one copies
+// the phase before, else the middle), notes only for known heroes, everything cut to PVP_LIMITS.
+function pvpClean(raw){
+  const r = raw && typeof raw === "object" ? raw : {};
+  const plan = pvpNewPlan(r.map);
+  const seen = new Set();
+  for (const h of Array.isArray(r.heroes) ? r.heroes : []){
+    if (!h || plan.heroes.length >= PVP_LIMITS.heroes) continue;
+    const id = Math.floor(Number(h.id));
+    if (!(id > 0) || seen.has(id) || CLASS_ORDER.indexOf(h.cls) < 0) continue;
+    seen.add(id);
+    plan.heroes.push({ id, cls: h.cls, v: Math.min(4, Math.max(0, Math.floor(Number(h.v)) || 0)), side: h.side === 2 ? 2 : 1, label: String(h.label || "").slice(0, PVP_LIMITS.label) });
+  }
+  const phases = (Array.isArray(r.phases) ? r.phases : []).slice(0, PVP_LIMITS.phases);
+  if (phases.length) plan.phases = [];
+  const clamp = (v) => Math.min(1, Math.max(0, Number(v)));
+  phases.forEach((p, i) => {
+    const prev = plan.phases[i - 1], out = { name: String((p && p.name) || "").slice(0, PVP_LIMITS.name), pos: {}, notes: {} };
+    for (const h of plan.heroes){
+      const q = p && p.pos && p.pos[h.id];
+      out.pos[h.id] = Array.isArray(q) && isFinite(q[0]) && isFinite(q[1]) ? [clamp(q[0]), clamp(q[1])] : prev ? prev.pos[h.id].slice() : [0.5, 0.5];
+      const n = p && p.notes && p.notes[h.id];
+      if (n) out.notes[h.id] = String(n).slice(0, PVP_LIMITS.note);
+    }
+    plan.phases.push(out);
+  });
+  return plan;
+}
+// Share code: PV1 + the TG3 characters (classGuideToCjk) of the plan's compact JSON, deflated when that is shorter.
+async function pvpPack(plan){
+  const p = pvpClean(plan), idx = new Map(p.heroes.map((h, i) => [h.id, i]));
+  const c = { m: p.map, h: p.heroes.map(h => [CLASS_ORDER.indexOf(h.cls), h.v, h.side, h.label]),
+    p: p.phases.map(ph => [ph.name, p.heroes.map(h => [Math.round(ph.pos[h.id][0] * 1000), Math.round(ph.pos[h.id][1] * 1000)]),
+      Object.fromEntries(Object.entries(ph.notes).map(([id, t]) => [idx.get(Number(id)), t]))]) };
+  const raw = new TextEncoder().encode(JSON.stringify(c));
+  let best = raw, flag = 0;
+  if (typeof CompressionStream !== "undefined"){
+    const z = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());
+    if (z.length < raw.length){ best = z; flag = 1; }
+  }
+  const all = new Uint8Array(best.length + 1); all[0] = flag; all.set(best, 1);
+  return PVP_CODE_PREFIX + classGuideToCjk(all);
+}
+async function pvpUnpack(code){
+  const text = String(code || ""), at = text.indexOf(PVP_CODE_PREFIX);
+  if (at < 0) throw new Error("ไม่พบโค้ดแผน (ขึ้นต้นด้วย PV1)");
+  let all; try { all = classGuideFromCjk(text.slice(at + PVP_CODE_PREFIX.length)); } catch (e) { throw new Error("โค้ดแผนไม่ถูกต้องหรือไม่ครบ กรุณาคัดลอกใหม่ทั้งหมด"); }
+  let body = all.subarray(1);
+  if (all[0] & 1){
+    if (typeof DecompressionStream === "undefined") throw new Error("เบราว์เซอร์นี้อ่านโค้ดแบบบีบอัดไม่ได้");
+    body = new Uint8Array(await new Response(new Blob([body]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+  }
+  let c; try { c = JSON.parse(new TextDecoder().decode(body)); } catch (e) { throw new Error("โค้ดแผนไม่ถูกต้อง"); }
+  const heroes = (c.h || []).map((h, i) => ({ id: i + 1, cls: CLASS_ORDER[h[0]], v: h[1], side: h[2], label: h[3] }));
+  return pvpClean({ map: c.m, heroes, phases: (c.p || []).map(ph => ({ name: ph[0],
+    pos: Object.fromEntries(heroes.map((h, i) => [h.id, ph[1] && ph[1][i] ? [ph[1][i][0] / 1000, ph[1][i][1] / 1000] : null])),
+    notes: Object.fromEntries(Object.entries(ph[2] || {}).map(([i, t]) => [Number(i) + 1, t])) })) });
+}
+function pvpLoad(key, fallback){ try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; } }
+function pvpSave(key, v){ try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+function pvpEsc(s){ return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]); }
+function pvpFace(cls, v){ const a = CLASS_HERO_COLORS[cls]; return (a && a[v]) || CLASS_HERO_ICONS[cls] || ""; }
+function pvpDate(t){ const d = new Date(t); return isNaN(d) ? "" : String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear(); }
+
+function mountPvpPlanner(root){
+  const ui = Object.assign({ layers: ["spawn"], notes: true }, pvpLoad(PVP_UI_KEY, {}));   // monster spawn dots start hidden (review 2026-12-03)
+  let plan = pvpClean(pvpLoad(PVP_KEY, null));
+  let cur = 0, undo = [], measuring = false, lines = [], pending = null, hover = null, sel = null, anim = null, playing = false;
+  const view = { s: 1, tx: 0, ty: 0, fit: 1, user: false };
+
+  root.innerHTML = '<div class="pvp">'
+    + '<div class="pvp-top">'
+    +   '<select class="pvp-map" data-pvp="map" aria-label="แผนที่">' + PVP_MAP_ORDER.map(k => '<option value="' + k + '">' + PVP_MAPS[k].name + '</option>').join("") + '</select>'
+    +   '<div class="pvp-layers" data-pvp="layers"></div>'
+    +   '<span class="pvp-gap"></span>'
+    +   '<div class="pvp-phasebar" data-pvp="phasebar">'
+    +     '<span class="pvp-plabel">เฟส</span>'
+    +     '<div class="pvp-ptabs" data-pvp="ptabs" role="tablist" aria-label="เฟส"></div>'
+    +     '<button type="button" class="pvp-btn pvp-ib" data-pvp="padd" title="เพิ่มเฟสถัดไป (คัดลอกตำแหน่งจากเฟสนี้)" aria-label="เพิ่มเฟสถัดไป (คัดลอกตำแหน่งจากเฟสนี้)">' + pvpIcon("plus") + '</button>'
+    +     '<input class="pvp-pname" data-pvp="pname" maxlength="' + PVP_LIMITS.name + '" placeholder="ชื่อเฟส" aria-label="ชื่อเฟส">'
+    +     '<button type="button" class="pvp-btn pvp-ib" data-pvp="pdel" title="ลบเฟสนี้" aria-label="ลบเฟสนี้">' + pvpIcon("trash") + '</button>'
+    +     '<button type="button" class="pvp-btn pvp-ib pvp-play" data-pvp="play" title="เล่นทุกเฟส" aria-label="เล่นทุกเฟส">' + pvpIcon("play") + '</button>'
+    +   '</div>'
+    +   '<span class="pvp-gap"></span>'
+    +   '<button type="button" class="pvp-btn pvp-ib" data-pvp="notes" title="แสดง / ซ่อนโน้ตบนแผนที่" aria-label="แสดง / ซ่อนโน้ตบนแผนที่">' + pvpIcon("notes") + '</button>'
+    +   '<button type="button" class="pvp-btn pvp-ib" data-pvp="measure" title="วัดระยะ (M)" aria-label="วัดระยะ (M)">' + pvpIcon("measure") + '</button>'
+    +   '<button type="button" class="pvp-btn pvp-ib" data-pvp="undo" title="ย้อนกลับ (Ctrl+Z)" aria-label="ย้อนกลับ (Ctrl+Z)">' + pvpIcon("undo") + '</button>'
+    +   '<button type="button" class="pvp-btn pvp-ib" data-pvp="slots" title="บันทึก / โหลดแผน" aria-label="บันทึก / โหลดแผน">' + pvpIcon("save") + '</button>'
+    +   '<button type="button" class="pvp-btn pvp-ib" data-pvp="share" title="แชร์โค้ดแผน" aria-label="แชร์โค้ดแผน">' + pvpIcon("share") + '</button>'
+    +   '<button type="button" class="pvp-btn pvp-ib pvp-btn-gold" data-pvp="present" title="โหมดนำเสนอ (← → เปลี่ยนเฟส, Esc ออก)" aria-label="โหมดนำเสนอ (← → เปลี่ยนเฟส, Esc ออก)">' + pvpIcon("present") + '</button>'
+    + '</div>'
+    + '<div class="pvp-view" data-pvp="view">'
+    +   '<img class="pvp-img" data-pvp="img" alt="" draggable="false">'
+    +   '<svg class="pvp-svg" data-pvp="svg"><defs>'
+    +     '<marker id="pvpArr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3d7bff"/></marker>'
+    +     '<marker id="pvpArr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff5a4e"/></marker>'
+    +   '</defs><g data-pvp="arrows"></g><g data-pvp="mlines"></g></svg>'
+    +   '<div class="pvp-marks" data-pvp="marks"></div>'
+    +   '<div class="pvp-tokens" data-pvp="tokens"></div>'
+    +   '<button type="button" class="pvp-zoom" data-pvp="zoom" title="กลับขนาดพอดีจอ (Ctrl 0)"></button>'
+    +   '<button type="button" class="pvp-exit" data-pvp="exit" title="ออกจากโหมดนำเสนอ (Esc)" aria-label="ออกจากโหมดนำเสนอ (Esc)">' + pvpIcon("close") + '</button>'
+    +   '<div class="pvp-hint" data-pvp="hint"></div>'
+    + '</div></div>';
+  const $p = (k) => root.querySelector('[data-pvp="' + k + '"]');
+  const elView = $p("view"), elImg = $p("img"), elMarks = $p("marks"), elTokens = $p("tokens"), elArrows = $p("arrows"), elMl = $p("mlines");
+  const visible = () => !root.hidden && document.documentElement.classList.contains("tool-pvp");
+  const M = () => PVP_MAPS[plan.map];
+  const ph = () => plan.phases[cur];
+
+  // ---- state helpers ----
+  const save = () => pvpSave(PVP_KEY, plan);
+  const snap = () => JSON.stringify(plan);
+  const push = (s) => { undo.push(s || snap()); if (undo.length > 100) undo.shift(); };
+  const doUndo = () => {
+    if (measuring && (pending || lines.length)){ if (pending) pending = null; else lines.pop(); place(); return; }
+    const s = undo.pop(); if (!s) return;
+    const m0 = plan.map;
+    plan = pvpClean(JSON.parse(s)); cur = Math.min(cur, plan.phases.length - 1); sel = null; closePop(); save(); draw();
+    if (plan.map !== m0){ lines = []; pending = null; fitView(); }   // an undone map switch gets its own fit back (review 2026-12-03)
+  };
+  const change = (fn) => { push(); fn(); save(); draw(); };
+
+  // ---- view ----
+  const toScreen = (x, y) => { const m = M(); return [view.tx + x * m.w * view.s, view.ty + y * m.h * view.s]; };
+  const toMap = (cx, cy) => { const r = elView.getBoundingClientRect(), m = M(); return [(cx - r.left - view.tx) / (m.w * view.s), (cy - r.top - view.ty) / (m.h * view.s)]; };
+  function fitView(){
+    const W = elView.clientWidth, H = elView.clientHeight, m = M();
+    if (!W || !H) return;
+    view.fit = view.s = Math.min(W / m.w, H / m.h) * 0.96;
+    view.tx = (W - m.w * view.s) / 2; view.ty = (H - m.h * view.s) / 2; view.user = false;
+    place();
+  }
+  function zoomAt(f, cx, cy){
+    const r = elView.getBoundingClientRect(), px = cx - r.left, py = cy - r.top;
+    const s = Math.min(view.fit * 4, Math.max(view.fit * 0.5, view.s * f)), k = s / view.s;
+    view.tx = px - (px - view.tx) * k; view.ty = py - (py - view.ty) * k; view.s = s; view.user = true;
+    place();
+  }
+  new ResizeObserver(() => { if (!view.user) fitView(); else place(); }).observe(elView);
+
+  // positions shown now: the phase's, or between two phases while animating
+  function posOf(id){
+    if (anim){
+      const a = plan.phases[anim.from].pos[id], b = plan.phases[anim.to].pos[id], t = anim.t, e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      return [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e];
+    }
+    return ph().pos[id];
+  }
+  function metres(a, b){ const bx = M().box; return Math.hypot((b[0] - a[0]) * (bx[2] - bx[0]), (b[1] - a[1]) * (bx[3] - bx[1])); }
+
+  // ---- drawing ----
+  function drawLayers(){
+    const have = new Set(M().marks.map(k => k[0]));
+    $p("layers").innerHTML = PVP_LAYERS.filter(([l]) => have.has(l)).map(([l, n]) => {
+      const sw = PVP_ICON[l] && TOOL_ART[PVP_ICON[l]] ? '<img src="' + TOOL_ART[PVP_ICON[l]] + '" alt="">' : '<i class="pvp-mk pvp-mk-' + l + '"></i>';
+      return '<button type="button" class="pvp-lay' + (ui.layers.indexOf(l) >= 0 ? " is-off" : "") + '" data-lay="' + l + '" title="แสดง / ซ่อน ' + n + '"><span class="pvp-sw">' + sw + '</span>' + n + '</button>';
+    }).join("");
+  }
+  function draw(){
+    const m = M();
+    if (elImg.dataset.map !== plan.map){ elImg.src = TOOL_ART["PvpMap" + m.img] || ""; elImg.dataset.map = plan.map; elImg.style.width = m.w + "px"; elImg.style.height = m.h + "px"; drawLayers(); }
+    $p("map").value = plan.map;
+    $p("notes").classList.toggle("is-on", !!ui.notes); $p("notes").setAttribute("aria-pressed", ui.notes ? "true" : "false");
+    elMarks.innerHTML = m.marks.filter(k => ui.layers.indexOf(k[0]) < 0).map(k => {
+      const lab = (PVP_LAYERS.find(l => l[0] === k[0]) || [, k[0]])[1] + (k[3] ? " (ทีม " + k[3] + ")" : "");
+      const inner = PVP_ICON[k[0]] && TOOL_ART[PVP_ICON[k[0]]] ? '<img src="' + TOOL_ART[PVP_ICON[k[0]]] + '" alt="">' : "";
+      return '<i class="pvp-mk pvp-mk-' + k[0] + (inner ? " is-ico" : "") + (k[3] ? " t" + k[3] : "") + '" data-x="' + k[1] + '" data-y="' + k[2] + '" title="' + lab + '">' + inner + '</i>';
+    }).join("");
+    elTokens.innerHTML = plan.heroes.map(h => {
+      const note = ph().notes[h.id];
+      return '<div class="pvp-tk s' + h.side + (sel === h.id ? " is-sel" : "") + '" data-id="' + h.id + '" title="' + pvpEsc(h.cls + (h.label ? " · " + h.label : "")) + '">'
+        + (note && ui.notes ? '<div class="pvp-note">' + pvpEsc(note) + '</div>' : "")
+        + '<span class="pvp-face"><img src="' + pvpFace(h.cls, h.v) + '" alt="' + h.cls + '" draggable="false"></span>'
+        + (h.label ? '<span class="pvp-name">' + pvpEsc(h.label) + '</span>' : "") + '</div>';
+    }).join("");
+    const n = plan.phases.length;
+    const shown = anim ? anim.to : cur;   // a tab lights as soon as its slide starts
+    $p("ptabs").innerHTML = plan.phases.map((q, i) => '<button type="button" class="pvp-ptab' + (i === shown ? " is-on" : "") + '" data-ph="' + i + '" role="tab" aria-selected="' + (i === shown) + '" title="' + pvpEsc("เฟส " + (i + 1) + (q.name ? " · " + q.name : "")) + '">' + (i + 1) + '</button>').join("");
+    $p("phasebar").dataset.name = ph().name;   // present mode shows the name in place of the input
+    if (document.activeElement !== $p("pname")) $p("pname").value = ph().name;
+    $p("pdel").disabled = n < 2; $p("play").disabled = n < 2; $p("padd").disabled = n >= PVP_LIMITS.phases;
+    $p("undo").disabled = !undo.length;
+    $p("measure").classList.toggle("is-on", measuring);
+    elView.classList.toggle("is-measuring", measuring);
+    $p("hint").textContent = measuring ? "วัดระยะ: คลิกจุดเริ่ม แล้วคลิกจุดปลาย (หน่วยเมตรในเกม) · Ctrl+Z ลบเส้นล่าสุด · Esc ออก"
+      : plan.heroes.length ? "คลิกแผนที่เพื่อเพิ่มฮีโร่ · ลากฮีโร่เพื่อย้าย · คลิกฮีโร่เพื่อแก้ไข · ล้อเมาส์ซูม · ลากพื้นที่ว่างหรือกด W A S D เพื่อเลื่อน"
+      : "คลิกที่ไหนก็ได้บนแผนที่เพื่อเพิ่มฮีโร่";
+    place();
+  }
+  // every view change: only positions move (the tokens keep their screen size whatever the zoom)
+  function place(){
+    elImg.style.transform = "translate(" + view.tx + "px," + view.ty + "px) scale(" + view.s + ")";
+    for (const el of elMarks.children){ const [x, y] = toScreen(+el.dataset.x, +el.dataset.y); el.style.transform = "translate(" + x + "px," + y + "px)"; }
+    for (const el of elTokens.children){ const p = posOf(+el.dataset.id); if (!p) continue; const [x, y] = toScreen(p[0], p[1]); el.style.transform = "translate(" + x + "px," + y + "px)"; }
+    // movement arrows: where each hero stood in the phase before
+    let a = "";
+    if (!anim && cur > 0){
+      const prev = plan.phases[cur - 1];
+      for (const h of plan.heroes){
+        const p0 = prev.pos[h.id], p1 = ph().pos[h.id];
+        if (!p0 || !p1) continue;
+        const [x0, y0] = toScreen(p0[0], p0[1]), [x1, y1] = toScreen(p1[0], p1[1]), d = Math.hypot(x1 - x0, y1 - y0);
+        if (d < 30) continue;
+        const k0 = 18 / d, k1 = 1 - 26 / d;   // start outside the old spot, stop at the token's ring
+        const seg = '" x1="' + (x0 + (x1 - x0) * k0) + '" y1="' + (y0 + (y1 - y0) * k0) + '" x2="' + (x0 + (x1 - x0) * k1) + '" y2="' + (y0 + (y1 - y0) * k1) + '"';
+        a += '<line class="pvp-arrow-halo' + seg + '/><line class="pvp-arrow s' + h.side + seg + ' marker-end="url(#pvpArr' + h.side + ')"/>'   // a dark halo under the dashes: readable on a compressed stream (review 2026-12-03)
+          + '<circle class="pvp-ghost s' + h.side + '" cx="' + x0 + '" cy="' + y0 + '" r="7"/>';
+      }
+    }
+    elArrows.innerHTML = a;
+    let s = "";
+    const all = lines.slice(); if (pending && hover) all.push([pending, hover]);
+    for (const [p, q] of all){
+      const [x0, y0] = toScreen(p[0], p[1]), [x1, y1] = toScreen(q[0], q[1]);
+      s += '<line class="pvp-ml-halo" x1="' + x0 + '" y1="' + y0 + '" x2="' + x1 + '" y2="' + y1 + '"/><line class="pvp-ml" x1="' + x0 + '" y1="' + y0 + '" x2="' + x1 + '" y2="' + y1 + '"/>'
+        + '<circle class="pvp-ml-dot" cx="' + x0 + '" cy="' + y0 + '" r="4"/><circle class="pvp-ml-dot" cx="' + x1 + '" cy="' + y1 + '" r="4"/>'
+        + '<text class="pvp-ml-t" x="' + (x0 + x1) / 2 + '" y="' + ((y0 + y1) / 2 - 10) + '">' + metres(p, q).toFixed(1) + ' ม.</text>';
+    }
+    elMl.innerHTML = s;
+    const z = $p("zoom"); z.textContent = "ซูม " + Math.round(view.s / view.fit * 100) + "% ×"; z.hidden = !view.user;
+  }
+
+  // ---- pop-ups: the class tray, the hero editor, saves, share ----
+  let pop = null;
+  function closePop(){ if (pop){ pop.remove(); pop = null; } }
+  // at = a point (beside it) or a button's rect (under it, right edges lined up); always kept inside the map
+  function openPop(html, at, cls){
+    closePop();
+    pop = document.createElement("div"); pop.className = "pvp-pop " + (cls || ""); pop.innerHTML = html;
+    elView.appendChild(pop);
+    const r = elView.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    const x = at.right != null ? at.right - r.left - w : at.x - r.left + 18, y = at.right != null ? at.bottom - r.top + 6 : at.y - r.top - h / 2;
+    pop.style.left = Math.max(8, Math.min(r.width - w - 8, x)) + "px";
+    pop.style.top = Math.max(8, Math.min(r.height - h - 8, y)) + "px";
+    return pop;
+  }
+  function openTray(cx, cy){
+    const at = toMap(cx, cy);
+    if (at[0] < 0 || at[0] > 1 || at[1] < 0 || at[1] > 1) return;
+    const side = ui.side === 2 ? 2 : 1;
+    const p = openPop('<div class="pvp-side">'
+      + '<button type="button" data-side="1" class="' + (side === 1 ? "is-on" : "") + '">ฝ่ายเรา</button>'
+      + '<button type="button" data-side="2" class="' + (side === 2 ? "is-on" : "") + '">ฝ่ายศัตรู</button></div>'
+      + '<div class="pvp-tray s' + side + '">' + CLASS_ORDER.map(c => '<button type="button" data-cls="' + c + '" title="' + c + '"><img src="' + pvpFace(c, 0) + '" alt="' + c + '"></button>').join("") + '</div>', { x: cx, y: cy }, "pvp-pop-tray");
+    p.addEventListener("click", (e) => {
+      const sb = e.target.closest("[data-side]");
+      if (sb){ ui.side = +sb.dataset.side; pvpSave(PVP_UI_KEY, ui); p.querySelectorAll("[data-side]").forEach(b => b.classList.toggle("is-on", b === sb)); p.querySelector(".pvp-tray").className = "pvp-tray s" + ui.side; return; }
+      const cb = e.target.closest("[data-cls]");
+      if (!cb) return;
+      if (plan.heroes.length >= PVP_LIMITS.heroes){ closePop(); return; }
+      change(() => {
+        const id = plan.heroes.reduce((a, h) => Math.max(a, h.id), 0) + 1;
+        plan.heroes.push({ id, cls: cb.dataset.cls, v: 0, side: ui.side === 2 ? 2 : 1, label: "" });
+        plan.phases.forEach(q => { q.pos[id] = at.slice(); });
+      });
+      closePop();
+    });
+  }
+  function openEditor(id, cx, cy){
+    const h = plan.heroes.find(x => x.id === id); if (!h) return;
+    sel = id; draw();
+    const p = openPop('<div class="pvp-ed-head"><b>' + h.cls + '</b><span>เฟส ' + (cur + 1) + '</span></div>'
+      + '<div class="pvp-vars">' + [0, 1, 2, 3, 4].map(v => '<button type="button" data-v="' + v + '" class="' + (h.v === v ? "is-on" : "") + '" title="สีที่ ' + (v + 1) + '"><img src="' + pvpFace(h.cls, v) + '" alt=""></button>').join("") + '</div>'
+      + '<label class="pvp-f"><span>ชื่อ</span><input data-ed="label" maxlength="' + PVP_LIMITS.label + '" placeholder="เช่น ชื่อผู้เล่น"></label>'
+      + '<label class="pvp-f"><span>โน้ตเฟสนี้</span><textarea data-ed="note" rows="3" maxlength="' + PVP_LIMITS.note + '" placeholder="เช่น ไปสตันฮีลเลอร์"></textarea></label>'
+      + '<div class="pvp-ed-row"><button type="button" class="pvp-btn" data-ed="side">' + (h.side === 1 ? "ย้ายไปฝ่ายศัตรู" : "ย้ายไปฝ่ายเรา") + '</button>'
+      + '<button type="button" class="pvp-btn pvp-del" data-ed="del" title="ลบ (Delete)">ลบ</button></div>', { x: cx, y: cy }, "pvp-pop-ed");
+    const inLabel = p.querySelector('[data-ed="label"]'), inNote = p.querySelector('[data-ed="note"]');
+    inLabel.value = h.label; inNote.value = ph().notes[id] || "";
+    let before = null;
+    const begin = () => { before = snap(); };
+    const commit = () => { if (before && before !== snap()) push(before); before = null; save(); };
+    inLabel.addEventListener("focus", begin); inNote.addEventListener("focus", begin);
+    inLabel.addEventListener("input", () => { h.label = inLabel.value.slice(0, PVP_LIMITS.label); draw(); });
+    inNote.addEventListener("input", () => { const t = inNote.value.slice(0, PVP_LIMITS.note); if (t) ph().notes[id] = t; else delete ph().notes[id]; draw(); });
+    inLabel.addEventListener("blur", commit); inNote.addEventListener("blur", commit);
+    p.addEventListener("click", (e) => {
+      const vb = e.target.closest("[data-v]");
+      if (vb){ change(() => { h.v = +vb.dataset.v; }); p.querySelectorAll("[data-v]").forEach(b => b.classList.toggle("is-on", b === vb)); return; }
+      const act = (e.target.closest("[data-ed]") || {}).dataset;
+      if (!act) return;
+      if (act.ed === "side"){ change(() => { h.side = h.side === 1 ? 2 : 1; }); closePop(); }
+      if (act.ed === "del") removeHero(id);
+    });
+  }
+  function removeHero(id){
+    change(() => { plan.heroes = plan.heroes.filter(h => h.id !== id); plan.phases.forEach(q => { delete q.pos[id]; delete q.notes[id]; }); });
+    sel = null; closePop(); draw();
+  }
+  function openSlots(btn){
+    const slots = pvpLoad(PVP_SLOTS_KEY, []).filter(s => s && s.plan && typeof s.name === "string");
+    const r = btn.getBoundingClientRect();
+    const rows = slots.map((s, i) => '<div class="pvp-slot" data-i="' + i + '">'
+      + '<input data-sl="name" value="' + pvpEsc(s.name) + '" maxlength="' + PVP_LIMITS.name + '" aria-label="ชื่อแผน">'
+      + '<span class="pvp-slot-meta">' + pvpEsc((PVP_MAPS[s.plan.map] || {}).name || "") + ' · ' + pvpDate(s.at) + '</span>'
+      + '<button type="button" class="pvp-btn" data-sl="load">โหลด</button><button type="button" class="pvp-btn" data-sl="over" title="บันทึกแผนปัจจุบันทับ">ทับ</button><button type="button" class="pvp-btn pvp-del" data-sl="del">ลบ</button></div>').join("");
+    const p = openPop('<div class="pvp-ed-head"><b>แผนที่บันทึกไว้</b><span>เก็บในเบราว์เซอร์นี้</span></div>'
+      + '<div class="pvp-slot-new"><input data-sl="newname" maxlength="' + PVP_LIMITS.name + '" placeholder="ตั้งชื่อแผนนี้"><button type="button" class="pvp-btn pvp-btn-gold" data-sl="add">บันทึก</button></div>'
+      + '<div class="pvp-slots">' + (rows || '<p class="pvp-empty">ยังไม่มีแผนที่บันทึกไว้</p>') + '</div>', r, "pvp-pop-slots");
+    const write = (list) => { pvpSave(PVP_SLOTS_KEY, list.slice(0, PVP_LIMITS.slots)); openSlots(btn); };
+    p.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-sl]"); if (!b || b.tagName === "INPUT") return;
+      const row = b.closest(".pvp-slot"), i = row ? +row.dataset.i : -1;
+      if (b.dataset.sl === "add"){ const nm = p.querySelector('[data-sl="newname"]').value.trim() || ("แผน " + (slots.length + 1)); write([{ name: nm.slice(0, PVP_LIMITS.name), at: Date.now(), plan: pvpClean(plan) }].concat(slots)); }
+      if (b.dataset.sl === "load"){ push(); plan = pvpClean(slots[i].plan); cur = 0; sel = null; closePop(); save(); view.user = false; fitView(); draw(); }
+      if ((b.dataset.sl === "over" || b.dataset.sl === "del") && !b.classList.contains("is-confirm")){ p.querySelectorAll(".is-confirm").forEach(x => { x.classList.remove("is-confirm"); x.textContent = x.dataset.sl === "del" ? "ลบ" : "ทับ"; }); b.classList.add("is-confirm"); b.textContent = "แน่ใจ?"; return; }
+      if (b.dataset.sl === "over"){ slots[i] = { name: slots[i].name, at: Date.now(), plan: pvpClean(plan) }; write(slots); }
+      if (b.dataset.sl === "del"){ slots.splice(i, 1); write(slots); }
+    });
+    p.addEventListener("change", (e) => { const inp = e.target.closest('[data-sl="name"]'); if (!inp) return; const i = +inp.closest(".pvp-slot").dataset.i; slots[i].name = inp.value.trim().slice(0, PVP_LIMITS.name) || slots[i].name; pvpSave(PVP_SLOTS_KEY, slots); });
+    p.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches('[data-sl="newname"]')) p.querySelector('[data-sl="add"]').click(); });
+  }
+  async function openShare(btn){
+    const r = btn.getBoundingClientRect();
+    const p = openPop('<div class="pvp-ed-head"><b>แชร์โค้ดแผน</b><span>ส่งให้เพื่อนเปิดแผนเดียวกัน</span></div>'
+      + '<textarea class="pvp-code" data-sh="code" rows="3" readonly>กำลังสร้างโค้ด…</textarea>'
+      + '<div class="pvp-ed-row"><button type="button" class="pvp-btn pvp-btn-gold" data-sh="copy">คัดลอกโค้ด</button><button type="button" class="pvp-btn" data-sh="link">คัดลอกลิงก์</button></div>'
+      + '<label class="pvp-f"><span>เปิดโค้ดจากเพื่อน</span><textarea data-sh="paste" rows="2" placeholder="วางโค้ด PV1… ที่นี่"></textarea></label>'
+      + '<div class="pvp-ed-row"><button type="button" class="pvp-btn" data-sh="open">เปิดโค้ด</button><span class="pvp-msg" data-sh="msg"></span></div>', r, "pvp-pop-share");
+    const code = await pvpPack(plan);
+    if (pop !== p) return;
+    p.querySelector('[data-sh="code"]').value = code;
+    const msg = (t) => { p.querySelector('[data-sh="msg"]').textContent = t; };
+    const copy = (t) => navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t).then(() => msg("คัดลอกแล้ว"), () => msg("คัดลอกไม่ได้ เลือกข้อความแล้วกด Ctrl+C")) : msg("คัดลอกไม่ได้ เลือกข้อความแล้วกด Ctrl+C");
+    p.addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-sh]"); if (!b) return;
+      if (b.dataset.sh === "copy") copy(code);
+      if (b.dataset.sh === "link") copy(location.href.split("#")[0] + "#pvp-plan/code/" + code);
+      if (b.dataset.sh === "open"){ try { await openCode(p.querySelector('[data-sh="paste"]').value); } catch (err) { msg(err.message); } }
+    });
+  }
+  async function openCode(code){
+    const next = await pvpUnpack(code);
+    if (plan.heroes.length && snap() !== JSON.stringify(next)){   // keep what was on the board: a share link must not silently wipe it (review 2026-12-03)
+      const slots = pvpLoad(PVP_SLOTS_KEY, []);
+      pvpSave(PVP_SLOTS_KEY, [{ name: "ก่อนเปิดโค้ด " + pvpDate(Date.now()), at: Date.now(), plan: pvpClean(plan) }].concat(Array.isArray(slots) ? slots : []).slice(0, PVP_LIMITS.slots));
+    }
+    push(); plan = next; cur = 0; sel = null; closePop(); save(); view.user = false; fitView(); draw();
+  }
+
+  // ---- phases ----
+  // base = where the view is heading (the slide's target while one runs), so a quick → → moves two phases (review 2026-12-03)
+  const target = () => anim ? anim.to : cur;
+  function goPhase(i, animate, keepPlay){
+    if (!keepPlay) setPlaying(false);
+    i = Math.max(0, Math.min(plan.phases.length - 1, i));
+    if (i === target()) return;
+    closePop(); sel = null;
+    if (!animate){ finishAnim(); cur = i; draw(); return; }
+    const from = anim ? anim.to : cur;
+    finishAnim();
+    runAnim(from, i, 450, () => { cur = i; draw(); });
+  }
+  // one slide at a time: starting a new one first finishes the running one (its callback runs), so nothing is left waiting
+  function finishAnim(){ if (anim){ const a = anim; anim = null; a.done(); } }
+  function runAnim(from, to, ms, done){
+    const t0 = performance.now(), me = { from, to, t: 0, done };
+    anim = me; cur = from; draw();
+    const step = (now) => {
+      if (anim !== me) return;
+      me.t = Math.min(1, (now - t0) / ms);
+      place();
+      if (me.t < 1) requestAnimationFrame(step); else { anim = null; done(); }
+    };
+    requestAnimationFrame(step);
+  }
+  let playTimer = 0;
+  function setPlaying(on){
+    playing = on; clearTimeout(playTimer);
+    const b = $p("play"); b.innerHTML = pvpIcon(on ? "stop" : "play"); b.title = b.ariaLabel = on ? "หยุดเล่น" : "เล่นทุกเฟส"; b.classList.toggle("is-on", on);
+  }
+  function play(){
+    if (playing){ setPlaying(false); return; }
+    setPlaying(true); finishAnim(); cur = 0; closePop(); sel = null; draw();
+    const nextStep = () => {
+      if (!playing) return;
+      if (cur >= plan.phases.length - 1){ setPlaying(false); return; }
+      playTimer = setTimeout(() => { if (playing) runAnim(cur, cur + 1, 800, () => { cur = Math.min(cur + 1, plan.phases.length - 1); draw(); nextStep(); }); }, 700);
+    };
+    nextStep();
+  }
+
+  // ---- pointer: drag heroes, pan, click to add / edit / measure ----
+  let press = null;
+  elView.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || e.target.closest(".pvp-pop, .pvp-phasebar, .pvp-zoom, .pvp-exit")) return;
+    if (playing) setPlaying(false);
+    const tk = e.target.closest(".pvp-tk");
+    press = { x: e.clientX, y: e.clientY, id: tk && !measuring ? +tk.dataset.id : null, moved: false, before: snap(), tx: view.tx, ty: view.ty };
+    elView.setPointerCapture(e.pointerId);
+  });
+  elView.addEventListener("pointermove", (e) => {
+    if (measuring && pending){ hover = toMap(e.clientX, e.clientY); place(); }
+    if (!press) return;
+    if (!press.moved && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 5) return;
+    if (!press.moved){ press.moved = true; closePop(); if (press.id) elView.classList.add("is-dragging"); }
+    if (press.id){
+      const q = toMap(e.clientX, e.clientY);
+      ph().pos[press.id] = [Math.min(1, Math.max(0, q[0])), Math.min(1, Math.max(0, q[1]))];
+      place();
+    } else {
+      view.tx = press.tx + e.clientX - press.x; view.ty = press.ty + e.clientY - press.y; view.user = true; place();
+    }
+  });
+  elView.addEventListener("pointerup", (e) => {
+    const p = press; press = null; elView.classList.remove("is-dragging");
+    if (!p) return;
+    if (p.moved){ if (p.id){ push(p.before); save(); draw(); } return; }
+    if (measuring){ const q = toMap(e.clientX, e.clientY); if (!pending){ pending = q; hover = q; } else { lines.push([pending, q]); pending = null; } place(); return; }
+    if (p.id){ openEditor(p.id, e.clientX, e.clientY); return; }
+    if (pop || sel){ closePop(); if (sel){ sel = null; draw(); } return; }
+    openTray(e.clientX, e.clientY);
+  });
+  elView.addEventListener("pointercancel", () => { press = null; elView.classList.remove("is-dragging"); });
+  elView.addEventListener("wheel", (e) => {
+    if (e.target.closest(".pvp-pop")) return;
+    e.preventDefault();
+    zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY);
+  }, { passive: false });
+
+  // ---- buttons ----
+  root.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pvp]"); if (!b) return;
+    const k = b.dataset.pvp;
+    if (k === "measure"){ measuring = !measuring; pending = null; if (!measuring) lines = []; closePop(); draw(); }
+    if (k === "undo") doUndo();
+    if (k === "slots") pop && pop.classList.contains("pvp-pop-slots") ? closePop() : openSlots(b);
+    if (k === "share") pop && pop.classList.contains("pvp-pop-share") ? closePop() : openShare(b);
+    if (k === "present") setPresent(true);
+    if (k === "exit") setPresent(false);
+    if (k === "zoom") fitView();
+    if (k === "padd" && plan.phases.length < PVP_LIMITS.phases){ setPlaying(false); finishAnim(); change(() => { plan.phases.splice(cur + 1, 0, { name: "", pos: JSON.parse(JSON.stringify(ph().pos)), notes: {} }); cur++; }); }   // positions copied, notes start empty (they are per phase)
+    if (k === "notes"){ ui.notes = !ui.notes; pvpSave(PVP_UI_KEY, ui); draw(); }
+    if (k === "pdel" && plan.phases.length > 1){ setPlaying(false); finishAnim(); } if (k === "pdel" && plan.phases.length > 1) change(() => { plan.phases.splice(cur, 1); cur = Math.min(cur, plan.phases.length - 1); });
+    if (k === "play") play();
+  });
+  $p("layers").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-lay]"); if (!b) return;
+    const l = b.dataset.lay, i = ui.layers.indexOf(l);
+    if (i >= 0) ui.layers.splice(i, 1); else ui.layers.push(l);
+    pvpSave(PVP_UI_KEY, ui); drawLayers(); draw();
+  });
+  $p("map").addEventListener("change", (e) => { change(() => { plan.map = e.target.value; }); lines = []; pending = null; view.user = false; fitView(); });
+  $p("ptabs").addEventListener("click", (e) => { const b = e.target.closest("[data-ph]"); if (b) goPhase(+b.dataset.ph, true); });
+  { let before = null; const pn = $p("pname");
+    pn.addEventListener("focus", () => { before = snap(); });
+    pn.addEventListener("input", () => { ph().name = pn.value.slice(0, PVP_LIMITS.name); });
+    pn.addEventListener("blur", () => { if (before && before !== snap()) push(before); before = null; save(); draw(); });
+    pn.addEventListener("keydown", (e) => { if (e.key === "Enter") pn.blur(); }); }
+
+  function setPresent(on){
+    document.documentElement.classList.toggle("tool-pvp-present", on);
+    closePop(); requestAnimationFrame(() => { if (!view.user) fitView(); else place(); });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (!visible()) return;
+    const typing = e.target.closest && e.target.closest("input, textarea, select, [contenteditable]");
+    const mod = e.ctrlKey || e.metaKey;
+    if (e.key === "Escape"){
+      if (pop){ closePop(); sel = null; draw(); }
+      else if (measuring){ if (pending){ pending = null; place(); } else { measuring = false; lines = []; draw(); } }
+      else if (document.documentElement.classList.contains("tool-pvp-present")) setPresent(false);
+      return;
+    }
+    if (typing || document.querySelector('[aria-modal="true"]:not([hidden])')) return;
+    if (mod && !e.shiftKey && (e.key === "z" || e.code === "KeyZ")){ e.preventDefault(); doUndo(); return; }
+    if (mod && (e.key === "=" || e.key === "+" || e.code === "Equal" || e.code === "NumpadAdd")){ e.preventDefault(); const r = elView.getBoundingClientRect(); zoomAt(1.25, r.left + r.width / 2, r.top + r.height / 2); return; }
+    if (mod && (e.key === "-" || e.code === "Minus" || e.code === "NumpadSubtract")){ e.preventDefault(); const r = elView.getBoundingClientRect(); zoomAt(0.8, r.left + r.width / 2, r.top + r.height / 2); return; }
+    if (mod && (e.key === "0" || e.code === "Digit0" || e.code === "Numpad0")){ e.preventDefault(); fitView(); return; }
+    if (mod || e.altKey) return;
+    if (PVP_PAN_KEYS[e.code]){ e.preventDefault(); panHeld.add(e.code); panFast = e.shiftKey; if (!panRaf){ panLast = performance.now(); panRaf = requestAnimationFrame(panStep); } return; }
+    if ((e.key === "Delete" || e.key === "Backspace") && sel){ e.preventDefault(); removeHero(sel); return; }
+    if (e.key === "ArrowRight"){ e.preventDefault(); goPhase(target() + 1, true); return; }
+    if (e.key === "ArrowLeft"){ e.preventDefault(); goPhase(target() - 1, true); return; }
+    if (e.key === "m" || e.key === "M" || e.code === "KeyM"){ measuring = !measuring; pending = null; if (!measuring) lines = []; closePop(); draw(); }
+  });
+  // W A S D: pan while held (e.code, so a Thai keyboard works too); 700 px a second, Shift 1,600
+  const panHeld = new Set(); let panRaf = 0, panLast = 0, panFast = false;
+  function panStep(now){
+    const dt = Math.min(0.05, (now - panLast) / 1000), v = (panFast ? 1600 : 700) * dt; panLast = now;
+    let dx = 0, dy = 0;
+    for (const k of panHeld){ dx += PVP_PAN_KEYS[k][0]; dy += PVP_PAN_KEYS[k][1]; }
+    if (!panHeld.size || !visible()){ panRaf = 0; panHeld.clear(); return; }
+    view.tx -= dx * v; view.ty -= dy * v; view.user = true; place();
+    panRaf = requestAnimationFrame(panStep);
+  }
+  document.addEventListener("keyup", (e) => { panHeld.delete(e.code); if (e.key === "Shift") panFast = false; });
+  window.addEventListener("blur", () => panHeld.clear());
+  window.addEventListener("hashchange", () => { if (!location.hash.startsWith("#pvp-plan")) { document.documentElement.classList.remove("tool-pvp-present"); setPlaying(false); } });
+
+  root._pvp = { openCode: (code) => openCode(code).catch(err => { closePop(); $p("hint").textContent = err.message; }), plan: () => plan };
+  draw();
+}
 // GoldenKingBug spawn map (Needle Cave, Three.js), embedded 2026-10-10 (was a claude.ai link-out).
 // GKB_PAYLOAD = gzip(base64) of one JS source: Three.js r128 + the cave mesh + the map code, built by a scratch script
 // from 12t_projects/goldenkingbug-spawn-map/GoldenKingBug-spawn-map.html (the mirror is baked into the mesh). It is
@@ -41154,6 +41839,7 @@ mountMenuThanks($("#launch"));   // ขอบคุณผู้ร่วมส�
 const CHANGELOG_DATA = {
   recent30Days: CHANGELOG_ARCHIVE.recent30Days,
   entries: [
+    ["2026-12-03T04:02:55Z", "feat(bible): เครื่องมือใหม่ วางกลยุทธ์ PVP แผนที่ PVP ทั้ง 9 แบบมองจากด้านบน วางฮีโร่ทีละเฟส ลูกศรการเคลื่อนที่ วัดระยะ โหมดนำเสนอ บันทึกและแชร์โค้ดแผน"],
     ["2026-11-30T09:19:02Z", "feat(bible): ไกด์อาชีพบนมือถือ ตัวแบ่งหน้าเป็นเส้นทองพร้อมเลขหน้า (หน้า 2, 3, …) แต่ละส่วนจึงไม่ติดกัน"],
     ["2026-11-30T07:56:58Z", "fix(bible): จำนวนผู้อ่านไกด์สำรองสำหรับคนที่บล็อกโฆษณาครบทุกไกด์ รวมไกด์ใหม่ตั้งแต่ #107 (141 ไกด์)"],
     ["2026-11-30T07:21:39Z", "feat(bible): จำนวนผู้อ่านสกิลย้ายไปอยู่มุมขวาบนของการ์ด ตำแหน่งเดียวกันทุกสกิล (มือถืออยู่ใต้ปุ่มสกิลถัดไป)"],
@@ -42599,6 +43285,7 @@ function showTool(tool){
   document.documentElement.classList.toggle("tool-pets", tool.id === "pet-info");
   document.documentElement.classList.toggle("tool-status", tool.id === "status-glossary");
   document.documentElement.classList.toggle("tool-tab", tool.id === "theme-tab");
+  document.documentElement.classList.toggle("tool-pvp", tool.id === "pvp-plan");
   document.documentElement.classList.toggle("tool-rsim", tool.id === "class-guide");
   const container = getToolContainer(tool);
   if (!tool.mounted){ tool.mount(container); tool.mounted = true; }
@@ -42655,6 +43342,7 @@ function route(){
   else if (tool && tool.id === "class-guide" && deepSkill === "code" && toolContainers[tool.id] && toolContainers[tool.id]._classGuide) toolContainers[tool.id]._classGuide.openCode((location.hash.match(/^#class-guide\/code\/(.*)$/) || [])[1] || "");   // #class-guide/code/<code>: the ดูตัวอย่าง link in Discord (2026-11-13), a guide code read-only
   else if (tool && tool.id === "class-guide" && deepSkill && toolContainers[tool.id] && toolContainers[tool.id]._classGuide) { const cg = toolContainers[tool.id]._classGuide, at = location.hash; if (!cg.openById(deepSkill)) classGuideLiveReady.then(() => { if (location.hash === at && !cg.openById(deepSkill)){ cg.showGallery(); history.replaceState(null, "", "#class-guide"); } }); }   // #class-guide/<guide number>; a number not embedded waits for the ✅'d guides from Discord (classGuideLoadLive), then an unknown number shows the list
   else if (tool && tool.id === "class-guide" && toolContainers[tool.id] && toolContainers[tool.id]._classGuide) { const cg = toolContainers[tool.id]._classGuide; if (deepClass && cg.filterBy) { cg.filterBy(deepClass, ""); history.replaceState(null, "", "#class-guide"); } cg.showGallery(); }   // the bare tool link (menu tile, tool switcher) always opens ไกด์จากผู้เล่น, never a half-written guide or the last guide read (user 2026-10-17); the draft is saved and เขียนไกด์ resumes it
+  if (tool && tool.id === "pvp-plan" && deepSkill === "code" && toolContainers[tool.id] && toolContainers[tool.id]._pvp){ toolContainers[tool.id]._pvp.openCode((location.hash.match(/^#pvp-plan\/code\/(.*)$/) || [])[1] ? decodeURIComponent(location.hash.match(/^#pvp-plan\/code\/(.*)$/)[1]) : ""); history.replaceState(null, "", "#pvp-plan"); }   // #pvp-plan/code/<PV1 code>: a shared plan
   if (tool && tool.id === "pet-info" && toolContainers[tool.id] && toolContainers[tool.id]._petInfo) { const pi = toolContainers[tool.id]._petInfo; if (deepSkill && !pi.openById(deepSkill)) history.replaceState(null, "", "#pet-info"); }   // #pet-info/<pet id>; a variant id opens its family; an unknown id keeps the page and cleans the address
   if (tool && tool.id === "status-glossary" && toolContainers[tool.id] && toolContainers[tool.id]._statusGlossary) { const sgl = toolContainers[tool.id]._statusGlossary; if (deepSkill && !sgl.openByKey(deepSkill, deepServer)) history.replaceState(null, "", "#status-glossary"); }   // #status-glossary/<key>?server=<srv> (a key another server lists opens there)
   if (tool && tool.id === "skill-details" && deepSkill && toolContainers[tool.id] && toolContainers[tool.id]._selectSkillById) {
