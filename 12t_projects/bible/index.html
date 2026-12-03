@@ -8818,6 +8818,21 @@
   .pvp-view.is-drawing{cursor:crosshair}
   .pvp-view.is-erasing{cursor:not-allowed}
   .pvp-view.is-drawing .pvp-face,.pvp-view.is-erasing .pvp-face{cursor:inherit}
+  /* map pins and text labels (user 2026-12-03): a glyph on a disc of the chosen colour, labels as bold text on a dark backing; sized with the tokens (--ts) */
+  .pvp-pins{position:absolute; inset:0; pointer-events:none}
+  .pvp-pin,.pvp-lbl{position:absolute; left:0; top:0; pointer-events:auto; cursor:grab}
+  .pvp-pin{width:calc(28px * var(--ts)); height:calc(28px * var(--ts)); margin:calc(-14px * var(--ts)) 0 0 calc(-14px * var(--ts)); border-radius:50%; background:var(--c); color:#16130f; display:grid; place-items:center; box-shadow:0 0 0 2px rgba(0,0,0,.75), 0 3px 8px rgba(0,0,0,.55)}
+  .pvp-pin svg{width:62%; height:62%; stroke-width:2.6}
+  .pvp-pin span{position:absolute; top:calc(100% + 4px); left:50%; transform:translateX(-50%); white-space:nowrap; font-size:calc(12px * var(--ts)); font-weight:700; color:#fff; padding:0 6px; border-radius:4px; background:rgba(0,0,0,.7)}
+  .pvp-lbl{transform-origin:0 0; translate:-50% -50%; white-space:nowrap; font-size:calc(15px * var(--ts)); font-weight:700; color:var(--c); padding:2px 8px; border-radius:6px; background:rgba(0,0,0,.66); text-shadow:0 1px 2px #000}
+  .pvp-kinds{display:inline-flex; gap:2px; margin:0 2px}
+  .pvp-kinds button{display:grid; place-items:center; width:28px; height:28px; padding:0; border:0; border-radius:6px; background:none; color:var(--text); cursor:pointer; transition:transform .12s}
+  .pvp-kinds button:hover{transform:translateY(-1px)}
+  .pvp-kinds button.is-on{color:var(--gold); box-shadow:inset 0 -2px var(--gold)}
+  .pvp-kinds[hidden]{display:none}
+  .pvp-kinds.is-pop,.pvp-cols.is-pop{display:flex; margin:0 0 8px}
+  .pvp-pop-pin{width:260px}
+  .pvp-view.is-drawing .pvp-pin,.pvp-view.is-drawing .pvp-lbl{cursor:pointer}
   @media (min-width:901px){ html.tool-tab .stage{padding-top:20px; padding-bottom:0} }
   .tt{display:flex; flex-direction:column; gap:10px; color:var(--text)}
   .tt-head{display:flex; align-items:flex-end; justify-content:space-between; gap:8px 20px; flex-wrap:wrap}
@@ -33491,7 +33506,18 @@ const PVP_ICON = { altar: "PvpIconAltar", pillar: "PvpIconPillar", flag: "PvpIco
 const PVP_KEY = "12t-bible-pvp-plan", PVP_SLOTS_KEY = "12t-bible-pvp-slots", PVP_UI_KEY = "12t-bible-pvp-ui", PVP_CODE_PREFIX = "PV1";
 // generic line icons (user 2026-12-03: icons instead of words where they fit); every icon button keeps its words as title + aria-label
 const PVP_DRAW_COLS = ["#ffffff", "#ffd23f", "#3d7bff", "#ff5a4e"];   // pen / arrow colours: white, gold, ally, enemy
+// pin kinds: a generic glyph each (drawn white on a disc of the chosen colour)
+const PVP_PINS = {
+  flag: ["ธง", '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>'],
+  alert: ["ระวัง", '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>'],
+  target: ["เป้าหมาย", '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>'],
+  star: ["จุดสำคัญ", '<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.3L12 17.5 6.5 20.4l1-6.3L3 9.7l6.2-.9z"/>'],
+  shield: ["ตั้งรับ", '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'],
+  x: ["ห้ามไป", '<path d="M6 6l12 12M18 6L6 18"/>']
+};
 const PVP_SVG = {
+  pin: '<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
+  text: '<path d="M5 6V4h14v2"/><path d="M12 4v16"/><path d="M9 20h6"/>',
   pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   arrow: '<path d="M5 19L19 5"/><path d="M9 5h10v10"/>',
   eraser: '<path d="M20 20H9L3.5 14.5a2 2 0 0 1 0-2.8l8.7-8.7a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L12 18.8"/><path d="M6.5 11.5l6 6"/>',
@@ -33509,10 +33535,11 @@ const PVP_SVG = {
   close: '<path d="M18 6L6 18M6 6l12 12"/>',
   split: '<rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/>'
 };
-const pvpIcon = (k) => '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + PVP_SVG[k] + '</svg>';
+const pvpIcon = (k) => PVP_PINS[k] && !PVP_SVG[k] ? pvpPinIcon(k) : '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + PVP_SVG[k] + '</svg>';
 // maps long enough to read better cut in half: the top half on the left, the bottom half on the right (user 2026-12-03, Victory Bridge only)
 const PVP_SPLIT_MAPS = ["M987"];
-const PVP_LIMITS = { heroes: 120, phases: 30, label: 24, note: 200, name: 40, slots: 50, skills: 4, draws: 80, points: 400 };
+function pvpPinIcon(k){ return '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + PVP_PINS[k][1] + '</svg>'; }
+const PVP_LIMITS = { heroes: 120, phases: 30, label: 24, note: 200, name: 40, slots: 50, skills: 4, draws: 80, points: 400, pins: 60, text: 60 };
 // the skills a class can show on the map: its cards with a `reach` (no server-only cards: the map is the BB map), actives first
 function pvpSkillsOf(cls){ return SKILLS.filter(s => s.class === cls && s.reach && !s.onlyServer && !/_zombie/.test(s.id)).sort((a, b) => (a.passive ? 1 : 0) - (b.passive ? 1 : 0)); }
 const pvpShapeCache = new Map();
@@ -33560,6 +33587,13 @@ function pvpClean(raw){
       const pts = d.p.filter(q => Array.isArray(q) && isFinite(q[0]) && isFinite(q[1])).slice(0, d.t === "arrow" ? 2 : PVP_LIMITS.points).map(q => [clamp(q[0]), clamp(q[1])]);
       if (pts.length >= 2) out.draw.push({ t: d.t, c: Math.min(3, Math.max(0, Math.floor(Number(d.c)) || 0)), p: pts });
     }
+    out.pins = [];
+    for (const m of (p && Array.isArray(p.pins) ? p.pins : []).slice(0, PVP_LIMITS.pins)){
+      if (!m || !(m.k === "text" || PVP_PINS[m.k]) || !isFinite(m.x) || !isFinite(m.y)) continue;
+      const t = String(m.t || "").slice(0, PVP_LIMITS.text);
+      if (m.k === "text" && !t.trim()) continue;
+      out.pins.push({ k: m.k, c: Math.min(3, Math.max(0, Math.floor(Number(m.c)) || 0)), x: clamp(m.x), y: clamp(m.y), t });
+    }
     for (const h of plan.heroes){
       const q = p && p.pos && p.pos[h.id];
       out.pos[h.id] = Array.isArray(q) && isFinite(q[0]) && isFinite(q[1]) ? [clamp(q[0]), clamp(q[1])] : prev ? prev.pos[h.id].slice() : [0.5, 0.5];
@@ -33580,7 +33614,8 @@ async function pvpPack(plan){
     p: p.phases.map(ph => [ph.name, p.heroes.map(h => [Math.round(ph.pos[h.id][0] * 1000), Math.round(ph.pos[h.id][1] * 1000)]),
       Object.fromEntries(Object.entries(ph.notes).map(([id, t]) => [idx.get(Number(id)), t])),
       Object.fromEntries(Object.entries(ph.skills || {}).map(([id, l]) => [idx.get(Number(id)), l])),
-      (ph.draw || []).map(d => [d.t === "arrow" ? 1 : 0, d.c].concat(d.p.flatMap(q => [Math.round(q[0] * 1000), Math.round(q[1] * 1000)])))]) };
+      (ph.draw || []).map(d => [d.t === "arrow" ? 1 : 0, d.c].concat(d.p.flatMap(q => [Math.round(q[0] * 1000), Math.round(q[1] * 1000)]))),
+      (ph.pins || []).map(m => [m.k, m.c, Math.round(m.x * 1000), Math.round(m.y * 1000), m.t])]) };
   const raw = new TextEncoder().encode(JSON.stringify(c));
   let best = raw, flag = 0;
   if (typeof CompressionStream !== "undefined"){
@@ -33605,6 +33640,7 @@ async function pvpUnpack(code){
     pos: Object.fromEntries(heroes.map((h, i) => [h.id, ph[1] && ph[1][i] ? [ph[1][i][0] / 1000, ph[1][i][1] / 1000] : null])),
     notes: Object.fromEntries(Object.entries(ph[2] || {}).map(([i, t]) => [Number(i) + 1, t])),
     skills: Object.fromEntries(Object.entries(ph[3] || {}).map(([i, l]) => [Number(i) + 1, l])),
+    pins: (ph[5] || []).map(m => ({ k: m[0], c: m[1], x: m[2] / 1000, y: m[3] / 1000, t: m[4] })),
     draw: (ph[4] || []).map(d => ({ t: d[0] ? "arrow" : "pen", c: d[1], p: Array.from({ length: (d.length - 2) >> 1 }, (_, k) => [d[2 + 2 * k] / 1000, d[3 + 2 * k] / 1000]) })) })) });
 }
 function pvpLoad(key, fallback){ try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; } }
@@ -33640,6 +33676,9 @@ function mountPvpPlanner(root){
     +   '<span class="pvp-tools">'
     +     '<button type="button" class="pvp-btn pvp-ib" data-pvp="pen" title="ปากกา (วาดเส้นอิสระ)" aria-label="ปากกา">' + pvpIcon("pen") + '</button>'
     +     '<button type="button" class="pvp-btn pvp-ib" data-pvp="arrow" title="ลูกศร (ลากจากต้นไปปลาย)" aria-label="ลูกศร">' + pvpIcon("arrow") + '</button>'
+    +     '<button type="button" class="pvp-btn pvp-ib" data-pvp="pin" title="หมุด (คลิกบนแผนที่)" aria-label="หมุด">' + pvpIcon("pin") + '</button>'
+    +     '<span class="pvp-kinds" data-pvp="kinds" hidden>' + Object.entries(PVP_PINS).map(([k, v]) => '<button type="button" data-kind="' + k + '" title="' + v[0] + '" aria-label="' + v[0] + '">' + pvpIcon(k) + '</button>').join("") + '</span>'
+    +     '<button type="button" class="pvp-btn pvp-ib" data-pvp="text" title="ข้อความ (คลิกบนแผนที่แล้วพิมพ์)" aria-label="ข้อความ">' + pvpIcon("text") + '</button>'
     +     '<button type="button" class="pvp-btn pvp-ib" data-pvp="eraser" title="ยางลบ (คลิกเส้นที่จะลบ)" aria-label="ยางลบ">' + pvpIcon("eraser") + '</button>'
     +     '<span class="pvp-cols" data-pvp="cols">' + PVP_DRAW_COLS.map((c, i) => '<button type="button" data-col="' + i + '" style="--c:' + c + '" title="สีเส้น" aria-label="สีเส้น ' + (i + 1) + '"></button>').join("") + '</span>'
     +     '<button type="button" class="pvp-btn pvp-ib" data-pvp="wipe" title="ล้างเส้นทั้งหมดในเฟสนี้" aria-label="ล้างเส้นทั้งหมดในเฟสนี้">' + pvpIcon("wipe") + '</button>'
@@ -33658,13 +33697,13 @@ function mountPvpPlanner(root){
     +   PVP_DRAW_COLS.map((c, i) => '<marker id="pvpDa' + i + '" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="' + c + '"/></marker>').join("")
     +   '</defs><g data-pvp="arrows"></g><g data-pvp="mlines"></g></svg>'
     +   '<div class="pvp-marks" data-pvp="marks"></div>'
-    +   '<div class="pvp-tokens" data-pvp="tokens"></div>'
+    +   '<div class="pvp-pins" data-pvp="pins"></div><div class="pvp-tokens" data-pvp="tokens"></div>'
     +   '<button type="button" class="pvp-zoom" data-pvp="zoom" title="กลับขนาดพอดีจอ (Ctrl 0)"></button>'
     +   '<button type="button" class="pvp-exit" data-pvp="exit" title="ออกจากโหมดนำเสนอ (Esc)" aria-label="ออกจากโหมดนำเสนอ (Esc)">' + pvpIcon("close") + '</button>'
     +   '<div class="pvp-hint" data-pvp="hint"></div>'
     + '</div></div>';
   const $p = (k) => root.querySelector('[data-pvp="' + k + '"]');
-  const elView = $p("view"), elImg = $p("img"), elImg2 = $p("img2"), elImgs = $p("imgs"), elMarks = $p("marks"), elTokens = $p("tokens"), elArrows = $p("arrows"), elMl = $p("mlines");
+  const elView = $p("view"), elImg = $p("img"), elImg2 = $p("img2"), elImgs = $p("imgs"), elMarks = $p("marks"), elTokens = $p("tokens"), elPins = $p("pins"), elArrows = $p("arrows"), elMl = $p("mlines");
   const visible = () => !root.hidden && document.documentElement.classList.contains("tool-pvp");
   const M = () => PVP_MAPS[plan.map];
   const ph = () => plan.phases[cur];
@@ -33677,7 +33716,7 @@ function mountPvpPlanner(root){
     if (measuring && (pending || lines.length)){ if (pending) pending = null; else lines.pop(); place(); return; }
     const s = undo.pop(); if (!s) return;
     const m0 = plan.map;
-    plan = pvpClean(JSON.parse(s)); cur = Math.min(cur, plan.phases.length - 1); sel = null; closePop(); save(); draw();
+    closePop(true); plan = pvpClean(JSON.parse(s)); cur = Math.min(cur, plan.phases.length - 1); sel = null; save(); draw();
     if (plan.map !== m0){ lines = []; pending = null; fitView(); }
     stroke = null;   // an undone map switch gets its own fit back (review 2026-12-03)
   };
@@ -33764,9 +33803,14 @@ function mountPvpPlanner(root){
     $p("pdel").disabled = n < 2; $p("play").disabled = n < 2; $p("padd").disabled = n >= PVP_LIMITS.phases;
     $p("undo").disabled = !undo.length;
     $p("measure").classList.toggle("is-on", measuring);
-    for (const k of ["pen", "arrow", "eraser"]) $p(k).classList.toggle("is-on", tool === k);
+    for (const k of ["pen", "arrow", "eraser", "pin", "text"]) $p(k).classList.toggle("is-on", tool === k);
+    $p("kinds").hidden = tool !== "pin";
+    $p("kinds").querySelectorAll("[data-kind]").forEach(b => b.classList.toggle("is-on", b.dataset.kind === (ui.pin || "flag")));
+    elPins.innerHTML = (ph().pins || []).map((m, i) => m.k === "text"
+      ? '<div class="pvp-lbl" data-pin="' + i + '" style="--c:' + PVP_DRAW_COLS[m.c] + '">' + pvpEsc(m.t) + '</div>'
+      : '<div class="pvp-pin" data-pin="' + i + '" style="--c:' + PVP_DRAW_COLS[m.c] + '" title="' + pvpEsc(PVP_PINS[m.k][0] + (m.t ? " · " + m.t : "")) + '">' + pvpPinIcon(m.k) + (m.t ? '<span>' + pvpEsc(m.t) + '</span>' : "") + '</div>').join("");
     $p("cols").querySelectorAll("[data-col]").forEach(b => b.classList.toggle("is-on", +b.dataset.col === (ui.dcol || 0)));
-    $p("wipe").disabled = !(ph().draw || []).length;
+    $p("wipe").disabled = !(ph().draw || []).length && !(ph().pins || []).length;
     elView.classList.toggle("is-drawing", !!tool && tool !== "eraser"); elView.classList.toggle("is-erasing", tool === "eraser");
     elView.classList.toggle("is-measuring", measuring);
     $p("hint").textContent = measuring ? "วัดระยะ: คลิกจุดเริ่ม แล้วคลิกจุดปลาย (หน่วยเมตรในเกม) · Ctrl+Z ลบเส้นล่าสุด · Esc ออก"
@@ -33784,6 +33828,7 @@ function mountPvpPlanner(root){
     root.firstElementChild.style.setProperty("--tk", tk + "px");
     root.firstElementChild.style.setProperty("--ts", Math.min(1.5, Math.max(.7, tk / 40)).toFixed(3));   // map markers scale with the tokens, a little less (user 2026-12-03)
     for (const el of elMarks.children){ const [x, y] = toScreen(+el.dataset.x, +el.dataset.y); el.style.transform = "translate(" + x + "px," + y + "px)"; }
+    for (const el of elPins.children){ const m = (ph().pins || [])[+el.dataset.pin]; if (!m) continue; const [x, y] = toScreen(m.x, m.y); el.style.transform = "translate(" + x + "px," + y + "px)"; }
     for (const el of elTokens.children){ const p = posOf(+el.dataset.id); if (!p) continue; const [x, y] = toScreen(p[0], p[1]); el.style.transform = "translate(" + x + "px," + y + "px)"; }
     // movement arrows: where each hero stood in the phase before
     let a = "";
@@ -33835,7 +33880,7 @@ function mountPvpPlanner(root){
 
   // ---- pop-ups: the class tray, the hero editor, saves, share ----
   let pop = null;
-  function closePop(){ if (pop){ pop.remove(); pop = null; } }
+  function closePop(silent){ if (pop){ const f = !silent && pop._onClose; pop.remove(); pop = null; if (f) f(); } }   // silent: the plan is being replaced (undo, load), so the editor commits nothing
   // at = a point (beside it) or a button's rect (under it, right edges lined up); always kept inside the map
   function openPop(html, at, cls){
     closePop();
@@ -33922,6 +33967,33 @@ function mountPvpPlanner(root){
       else if (myskills().length < PVP_LIMITS.skills) change(() => { ph().skills = ph().skills || {}; (ph().skills[id] = ph().skills[id] || []).push([b.dataset.sk, faceEnemy()]); });
       drawSk();
     });
+  }
+  // a pin or label: its kind (pins), a short text (a pin's caption or the label), delete; a new label left empty is removed again
+  function openPinEditor(i, cx, cy, newBefore){
+    const m = (ph().pins || [])[i]; if (!m) return;
+    const isText = m.k === "text";
+    const p = openPop('<div class="pvp-ed-head"><b>' + (isText ? "ข้อความ" : "หมุด") + '</b><span>เฟส ' + (cur + 1) + '</span></div>'
+      + (isText ? "" : '<div class="pvp-kinds is-pop">' + Object.entries(PVP_PINS).map(([k, v]) => '<button type="button" data-pk="' + k + '" class="' + (m.k === k ? "is-on" : "") + '" title="' + v[0] + '">' + pvpPinIcon(k) + '</button>').join("") + '</div>')
+      + '<div class="pvp-cols is-pop">' + PVP_DRAW_COLS.map((c, j) => '<button type="button" data-pc="' + j + '" style="--c:' + c + '" class="' + (m.c === j ? "is-on" : "") + '" aria-label="สี ' + (j + 1) + '"></button>').join("") + '</div>'
+      + '<label class="pvp-f"><span>' + (isText ? "ข้อความ" : "คำบรรยาย (ไม่บังคับ)") + '</span><input data-pin-t maxlength="' + PVP_LIMITS.text + '" placeholder="' + (isText ? "เช่น รอตรงนี้" : "เช่น จุดซุ่ม") + '"></label>'
+      + '<div class="pvp-ed-row"><span></span><button type="button" class="pvp-btn pvp-del" data-pin-del>ลบ</button></div>', { x: cx, y: cy }, "pvp-pop-pin");
+    const inp = p.querySelector("[data-pin-t]"); inp.value = m.t;
+    let before = newBefore || null;
+    const finish = () => {   // on close: an empty label goes; a change is one undo step (a new label counts from before it was placed)
+      const at = (ph().pins || []).indexOf(m);
+      if (at >= 0 && isText && !m.t.trim()) ph().pins.splice(at, 1);
+      if (before && before !== snap()) push(before); before = null; save(); draw();
+    };
+    p._onClose = finish;
+    inp.addEventListener("focus", () => { if (!before) before = snap(); });
+    inp.addEventListener("input", () => { m.t = inp.value.slice(0, PVP_LIMITS.text); draw(); });
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter"){ e.preventDefault(); closePop(); } });
+    p.addEventListener("click", (e) => {
+      const k = e.target.closest("[data-pk]"), c = e.target.closest("[data-pc]");
+      if (k || c){ if (!before) before = snap(); if (k) m.k = k.dataset.pk; if (c) m.c = +c.dataset.pc; p.querySelectorAll(k ? "[data-pk]" : "[data-pc]").forEach(b => b.classList.toggle("is-on", b === (k || c))); draw(); }
+      if (e.target.closest("[data-pin-del]")){ if (!before) before = snap(); const at = ph().pins.indexOf(m); if (at >= 0) ph().pins.splice(at, 1); m.t = ""; closePop(); }
+    });
+    if (isText) inp.focus();   // at once, so the first key typed lands in it
   }
   function removeHero(id){
     change(() => { plan.heroes = plan.heroes.filter(h => h.id !== id); plan.phases.forEach(q => { delete q.pos[id]; delete q.notes[id]; if (q.skills) delete q.skills[id]; }); });
@@ -34027,6 +34099,15 @@ function mountPvpPlanner(root){
     if (playing) setPlaying(false);
     if (tool){
       const q = toMap(e.clientX, e.clientY); q[0] = Math.min(1, Math.max(0, q[0])); q[1] = Math.min(1, Math.max(0, q[1]));
+      if (tool === "pin" || tool === "text"){
+        if (e.target.closest(".pvp-pin, .pvp-lbl")){ const i = +e.target.closest("[data-pin]").dataset.pin; openPinEditor(i, e.clientX, e.clientY); return; }
+        if ((ph().pins || []).length >= PVP_LIMITS.pins) return;
+        if (tool === "pin"){ change(() => { (ph().pins = ph().pins || []).push({ k: ui.pin || "flag", c: ui.dcol || 0, x: q[0], y: q[1], t: "" }); }); return; }
+        e.preventDefault();   // keep the click from moving focus off the new label's text box
+        const before = snap(); (ph().pins = ph().pins || []).push({ k: "text", c: ui.dcol || 0, x: q[0], y: q[1], t: "" }); draw();
+        openPinEditor(ph().pins.length - 1, e.clientX, e.clientY, before); return;
+      }
+      if (tool === "eraser" && e.target.closest(".pvp-pin, .pvp-lbl")){ const i = +e.target.closest("[data-pin]").dataset.pin; change(() => { ph().pins.splice(i, 1); }); return; }
       if (tool === "eraser"){
         const r = elView.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, segD = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L)) : 0; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
         let hit = -1, best = 10;
@@ -34038,8 +34119,8 @@ function mountPvpPlanner(root){
       stroke = { t: tool, c: ui.dcol || 0, p: [q, q.slice()] }; ph().draw.push(stroke);
       elView.setPointerCapture(e.pointerId); place(); return;
     }
-    const tk = e.target.closest(".pvp-tk");
-    press = { x: e.clientX, y: e.clientY, id: tk && !measuring ? +tk.dataset.id : null, moved: false, before: snap(), tx: view.tx, ty: view.ty };
+    const tk = e.target.closest(".pvp-tk"), pn = !measuring && e.target.closest(".pvp-pin, .pvp-lbl");
+    press = { x: e.clientX, y: e.clientY, id: tk && !measuring ? +tk.dataset.id : null, pin: pn ? +pn.dataset.pin : null, moved: false, before: snap(), tx: view.tx, ty: view.ty };
     elView.setPointerCapture(e.pointerId);
   });
   elView.addEventListener("pointermove", (e) => {
@@ -34054,7 +34135,10 @@ function mountPvpPlanner(root){
     if (!press) return;
     if (!press.moved && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 5) return;
     if (!press.moved){ press.moved = true; closePop(); if (press.id) elView.classList.add("is-dragging"); }
-    if (press.id){
+    if (press.pin != null){
+      const q = toMap(e.clientX, e.clientY), m = (ph().pins || [])[press.pin];
+      if (m){ m.x = Math.min(1, Math.max(0, q[0])); m.y = Math.min(1, Math.max(0, q[1])); place(); }
+    } else if (press.id){
       const q = toMap(e.clientX, e.clientY);
       ph().pos[press.id] = [Math.min(1, Math.max(0, q[0])), Math.min(1, Math.max(0, q[1]))];
       place();
@@ -34076,7 +34160,8 @@ function mountPvpPlanner(root){
     if (stroke){ endStroke(); return; }
     const p = press; press = null; elView.classList.remove("is-dragging");
     if (!p) return;
-    if (p.moved){ if (p.id){ push(p.before); save(); draw(); } return; }
+    if (p.moved){ if (p.id || p.pin != null){ push(p.before); save(); draw(); } return; }
+    if (p.pin != null && !measuring){ openPinEditor(p.pin, e.clientX, e.clientY); return; }
     if (measuring){ const q = toMap(e.clientX, e.clientY); if (!pending){ pending = q; hover = q; } else { lines.push([pending, q]); pending = null; } place(); return; }
     if (p.id){ openEditor(p.id, e.clientX, e.clientY); return; }
     if (pop || sel){ closePop(); if (sel){ sel = null; draw(); } return; }
@@ -34094,20 +34179,22 @@ function mountPvpPlanner(root){
     const b = e.target.closest("[data-pvp]"); if (!b) return;
     const k = b.dataset.pvp;
     if (k === "measure"){ measuring = !measuring; pending = null; if (!measuring) lines = []; tool = null; closePop(); draw(); }
+    if (k === "pin" || k === "text"){ tool = tool === k ? null : k; measuring = false; pending = null; lines = []; closePop(); sel = null; draw(); }
     if (k === "pen" || k === "arrow" || k === "eraser"){ tool = tool === k ? null : k; measuring = false; pending = null; lines = []; closePop(); sel = null; draw(); }
-    if (k === "wipe" && (ph().draw || []).length) change(() => { ph().draw = []; });
+    if (k === "wipe" && ((ph().draw || []).length || (ph().pins || []).length)) change(() => { ph().draw = []; ph().pins = []; });
     if (k === "undo") doUndo();
     if (k === "slots") pop && pop.classList.contains("pvp-pop-slots") ? closePop() : openSlots(b);
     if (k === "share") pop && pop.classList.contains("pvp-pop-share") ? closePop() : openShare(b);
     if (k === "present") setPresent(true);
     if (k === "exit") setPresent(false);
     if (k === "zoom") fitView();
-    if (k === "padd" && plan.phases.length < PVP_LIMITS.phases){ setPlaying(false); finishAnim(); change(() => { plan.phases.splice(cur + 1, 0, { name: "", pos: JSON.parse(JSON.stringify(ph().pos)), notes: {}, skills: {}, draw: [] }); cur++; }); }   // positions copied, notes start empty (they are per phase)
+    if (k === "padd" && plan.phases.length < PVP_LIMITS.phases){ setPlaying(false); finishAnim(); change(() => { plan.phases.splice(cur + 1, 0, { name: "", pos: JSON.parse(JSON.stringify(ph().pos)), notes: {}, skills: {}, draw: [], pins: [] }); cur++; }); }   // positions copied, notes start empty (they are per phase)
     if (k === "split"){ ui.split = !ui.split; pvpSave(PVP_UI_KEY, ui); lines = []; pending = null; draw(); fitView(); }
     if (k === "notes"){ ui.notes = !ui.notes; pvpSave(PVP_UI_KEY, ui); draw(); }
     if (k === "pdel" && plan.phases.length > 1){ setPlaying(false); finishAnim(); } if (k === "pdel" && plan.phases.length > 1) change(() => { plan.phases.splice(cur, 1); cur = Math.min(cur, plan.phases.length - 1); });
     if (k === "play") play();
   });
+  $p("kinds").addEventListener("click", (e) => { const b = e.target.closest("[data-kind]"); if (!b) return; ui.pin = b.dataset.kind; pvpSave(PVP_UI_KEY, ui); draw(); });
   $p("cols").addEventListener("click", (e) => { const b = e.target.closest("[data-col]"); if (!b) return; ui.dcol = +b.dataset.col; pvpSave(PVP_UI_KEY, ui); if (!tool || tool === "eraser") tool = "pen"; draw(); });
   $p("layers").addEventListener("click", (e) => {
     const b = e.target.closest("[data-lay]"); if (!b) return;
@@ -42173,6 +42260,7 @@ mountMenuThanks($("#launch"));   // ขอบคุณผู้ร่วมส�
 const CHANGELOG_DATA = {
   recent30Days: CHANGELOG_ARCHIVE.recent30Days,
   entries: [
+    ["2026-12-03T06:40:20Z", "feat(bible): วางกลยุทธ์ PVP เพิ่มหมุดบนแผนที่ 6 แบบ และป้ายข้อความ ลากย้าย แก้ไข ลบได้ แยกตามเฟส"],
     ["2026-12-03T06:20:04Z", "feat(bible): วางกลยุทธ์ PVP เพิ่มเครื่องมือวาด ปากกา ลูกศร ยางลบ 4 สี และปุ่มล้างเส้นในเฟส"],
     ["2026-12-03T05:42:49Z", "feat(bible): วางกลยุทธ์ PVP แสดงระยะสกิลจริงบนแผนที่ เลือกสกิลของฮีโร่ได้สูงสุด 4 สกิลต่อเฟส หมุนทิศได้ ขนาดตรงตามเมตรในเกม"],
     ["2026-12-03T04:48:27Z", "feat(bible): ภาพเมนูวางกลยุทธ์ PVP ซูมเข้าใกล้ป้อม Guild War มากขึ้น ขอบจางกลืนกับพื้นหลัง"],
