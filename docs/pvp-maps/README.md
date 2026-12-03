@@ -41,3 +41,9 @@ Then save each PNG as WebP (quality 88) into `TOOL_ART` and run `node scripts/bi
 - **Lightmaps** are RGBM (`rgb × a × 8`, gamma space). Only the brightness is used, because the decoded colour came out purple. The terrain lightmap is the one lightmap index no renderer uses (UV = terrain-normalised x / z).
 - Characters / monsters (`CharacterController`, `SkinnedMeshRenderer`, anything under `Teams/`) are skipped; editor gizmos (`StartPoint_tri`, `SpawnPoint_tri`, `BorderLine_tri` …) become markers instead of geometry.
 - Fallen Shadow's thin black arrows from the centre to the platforms are in the scene data (not a decoding fault).
+
+## Walkable grid for the menu art (Guild War)
+
+`colgrid.py` builds `PVP_ART_GRID` (159 x 256 cells of 8 px on the 2048 px picture, 1 = blocked) from the game's own **WarFortress mesh collider** in `level270`: upright faces that reach the floor (lowest point under 51.5 m, top over 51 m) are walls, fences and bridge rails; flat faces between 47.5 and 50.4 m are decks; water is the moat's colour in the render, minus decks. Gate colliders are separate boxes and are left out, so every doorway and archway is open. A cell is blocked when over 12 % of it is. It needs `out/M988.png` and `out/h_T.npy` (the terrain height render: `render_top.py ... mode=height only=terrain`, saved as metres) beside it, and prints whether every flag and switch can be reached from the bottom spawn. Paste the `grid.json` it writes into `PVP_ART_GRID` in `index.html`.
+
+Tried and dropped: guessing walls from colours (shadowed grass looks like wall) or from a height render (the fences are low, the bridges are part of the fortress mesh, and the ditches in the fields sit below the water line).

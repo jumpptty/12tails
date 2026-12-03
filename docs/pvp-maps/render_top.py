@@ -125,6 +125,20 @@ if T:
     me.materials.append(make_mat("terrain", "terrain_lit.png" if os.path.exists(os.path.join(out, "terrain_lit.png")) else "terrain_tex.png"))
     ob = bpy.data.objects.new("terrain", me); col.objects.link(ob)
 
+if kw.get("mode") == "height":   # every surface shows its world height (Unity y) as a raw value: (y - 30) / 60
+    hm = bpy.data.materials.new("height"); hm.use_nodes = True; nt = hm.node_tree; nt.nodes.clear()
+    o = nt.nodes.new("ShaderNodeOutputMaterial"); em = nt.nodes.new("ShaderNodeEmission"); geo = nt.nodes.new("ShaderNodeNewGeometry")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ"); mr = nt.nodes.new("ShaderNodeMapRange"); mr.inputs[1].default_value = 30; mr.inputs[2].default_value = 90
+    nt.links.new(geo.outputs["Position"], sep.inputs[0]); nt.links.new(sep.outputs[2], mr.inputs[0]); nt.links.new(mr.outputs[0], em.inputs["Color"]); nt.links.new(em.outputs[0], o.inputs[0])
+    for ob in col.objects:
+        if ob.name.startswith("Tree") or ob.type != "MESH": continue
+        ob.data.materials.clear(); ob.data.materials.append(hm)
+    for ob in list(col.objects):
+        if ob.data.name.startswith(("MapleTree", "CarrotTree", "CoconutTree", "Plain_Fern")): bpy.data.objects.remove(ob)
+    if "only" in kw:   # keep only meshes whose name has one of these words (terrain = "terrain")
+        keep = kw["only"].split("+")
+        for ob in list(col.objects):
+            if not any(w in ob.name or w in ob.data.name for w in keep): bpy.data.objects.remove(ob)
 # camera straight down
 if box is None:
     xs = []; zs = []
@@ -153,5 +167,6 @@ r.film_transparent = True
 try: sc.view_settings.view_transform = "Raw"
 except TypeError: sc.display_settings.display_device = "None"
 r.filepath = png; r.image_settings.file_format = "PNG"; r.image_settings.color_mode = "RGBA"
+if kw.get("mode") == "height": r.image_settings.color_mode = "BW"; r.image_settings.color_depth = "16"; r.film_transparent = False; sc.world = sc.world or bpy.data.worlds.new("w"); sc.world.use_nodes = False; sc.world.color = (0, 0, 0)
 bpy.ops.render.render(write_still=True)
 print("RENDERED", png, r.resolution_x, r.resolution_y, box)
