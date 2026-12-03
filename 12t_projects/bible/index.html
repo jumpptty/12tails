@@ -8644,7 +8644,9 @@
   .pvp-view{position:relative; flex:1; overflow:hidden; cursor:crosshair; touch-action:none; user-select:none; background:repeating-conic-gradient(rgba(255,255,255,.035) 0 25%, transparent 0 50%) 0 0/28px 28px}
   .pvp-view.is-measuring{cursor:cell}
   .pvp-view.is-dragging{cursor:grabbing}
-  .pvp-img{position:absolute; left:0; top:0; transform-origin:0 0; max-width:none; pointer-events:none; image-rendering:auto}
+  .pvp-imgs{position:absolute; left:0; top:0; width:0; height:0; transform-origin:0 0; pointer-events:none}
+  .pvp-img{position:absolute; left:0; top:0; max-width:none; pointer-events:none}
+  .pvp-img[hidden],.pvp-ib[hidden]{display:none}
   .pvp-svg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible}
   .pvp-arrow{stroke-width:5; stroke-dasharray:10 6; stroke-linecap:round}
   .pvp-arrow-halo{stroke:#000; stroke-width:8; opacity:.55; stroke-linecap:round}
@@ -8657,19 +8659,19 @@
   .pvp-ml-t{fill:#16130f; font:700 13px 'JetBrains Mono','Prompt',monospace; text-anchor:middle; paint-order:stroke; stroke:var(--gold); stroke-width:7px; stroke-linejoin:round}
   .pvp-marks,.pvp-tokens{position:absolute; inset:0; pointer-events:none}
   /* objective markers: fixed screen size at every zoom; the map icons are the game's, the rest plain shapes */
-  .pvp-mk{position:absolute; left:0; top:0; display:block; width:9px; height:9px; margin:-4.5px 0 0 -4.5px; border-radius:50%; border:1.5px solid #000; background:#fff; box-sizing:border-box; pointer-events:auto}
+  .pvp-mk{position:absolute; left:0; top:0; display:block; width:calc(9px * var(--ts)); height:calc(9px * var(--ts)); margin:calc(-4.5px * var(--ts)) 0 0 calc(-4.5px * var(--ts)); border-radius:50%; border:1.5px solid #000; background:#fff; box-sizing:border-box; pointer-events:auto}
   .pvp-mk.t1{background:#3d7bff}.pvp-mk.t2{background:#ff5a4e}
   .pvp-mk-respawn{background:#c9b8ff}
-  .pvp-mk-spawn{width:7px; height:7px; margin:-3.5px 0 0 -3.5px; border-radius:1px; background:#9a9a9a}
-  .pvp-mk.is-ico{width:auto; height:24px; margin:-12px 0 0 -8px; border:0; background:none; border-radius:0}
-  .pvp-mk.is-ico img{height:24px; display:block; filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 1px #000)}
-  .pvp-mk-gate{width:15px; height:9px; margin:-4.5px 0 0 -7.5px; border-radius:2px; background:#d08a3c}
-  .pvp-mk-switch{width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:2px; background:#ffd23f}
+  .pvp-mk-spawn{width:calc(7px * var(--ts)); height:calc(7px * var(--ts)); margin:calc(-3.5px * var(--ts)) 0 0 calc(-3.5px * var(--ts)); border-radius:1px; background:#9a9a9a}
+  .pvp-mk.is-ico{width:auto; height:calc(24px * var(--ts)); margin:calc(-12px * var(--ts)) 0 0 calc(-8px * var(--ts)); border:0; background:none; border-radius:0}
+  .pvp-mk.is-ico img{height:calc(24px * var(--ts)); display:block; filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 1px #000)}
+  .pvp-mk-gate{width:calc(15px * var(--ts)); height:calc(9px * var(--ts)); margin:calc(-4.5px * var(--ts)) 0 0 calc(-7.5px * var(--ts)); border-radius:2px; background:#d08a3c}
+  .pvp-mk-switch{width:calc(12px * var(--ts)); height:calc(12px * var(--ts)); margin:calc(-6px * var(--ts)) 0 0 calc(-6px * var(--ts)); border-radius:2px; background:#ffd23f}
 
-  .pvp-mk-turret{width:12px; height:12px; margin:-6px 0 0 -6px; background:#ff7a3c}
-  .pvp-mk-tower{width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:3px; background:#b48cff}
-  .pvp-mk-mirror{width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50% 50% 2px 2px; background:#7fe0ff}
-  .pvp-mk-warp{width:14px; height:14px; margin:-7px 0 0 -7px; background:none; border:2px solid #b48cff; box-shadow:0 0 0 1px #000}
+  .pvp-mk-turret{width:calc(12px * var(--ts)); height:calc(12px * var(--ts)); margin:calc(-6px * var(--ts)) 0 0 calc(-6px * var(--ts)); background:#ff7a3c}
+  .pvp-mk-tower{width:calc(16px * var(--ts)); height:calc(16px * var(--ts)); margin:calc(-8px * var(--ts)) 0 0 calc(-8px * var(--ts)); border-radius:3px; background:#b48cff}
+  .pvp-mk-mirror{width:calc(12px * var(--ts)); height:calc(12px * var(--ts)); margin:calc(-6px * var(--ts)) 0 0 calc(-6px * var(--ts)); border-radius:50% 50% 2px 2px; background:#7fe0ff}
+  .pvp-mk-warp{width:calc(14px * var(--ts)); height:calc(14px * var(--ts)); margin:calc(-7px * var(--ts)) 0 0 calc(-7px * var(--ts)); background:none; border:2px solid #b48cff; box-shadow:0 0 0 1px #000}
   /* hero tokens: the class face in a side-coloured ring, name under, the phase note over it; same size at every zoom */
   .pvp{--tk:46px}
   .pvp-tk{position:absolute; left:0; top:0; width:0; height:0; pointer-events:none}
@@ -8757,15 +8759,30 @@
   .pvp-play.is-on{color:var(--gold)}
   html.tool-pvp-present .pvp-exit{display:grid; place-items:center; width:38px; height:38px; padding:0}
   .pvp-mk-tower.t1{background:#3d7bff}.pvp-mk-tower.t2{background:#ff5a4e}
-  .pvp-mk-statue{width:13px; height:13px; margin:-6.5px 0 0 -6.5px; border-radius:3px 3px 50% 50%; background:#e8dcc4}
-  .pvp-mk-totem{width:10px; height:16px; margin:-8px 0 0 -5px; border-radius:2px; background:#ff9a3c}
+  .pvp-mk-statue{width:calc(13px * var(--ts)); height:calc(13px * var(--ts)); margin:calc(-6.5px * var(--ts)) 0 0 calc(-6.5px * var(--ts)); border-radius:3px 3px 50% 50%; background:#e8dcc4}
+  .pvp-mk-totem{width:calc(10px * var(--ts)); height:calc(16px * var(--ts)); margin:calc(-8px * var(--ts)) 0 0 calc(-5px * var(--ts)); border-radius:2px; background:#ff9a3c}
   .pvp-note{font-size:calc(9px + var(--tk) * .07)}   /* name, note and ring follow the token size a little (user 2026-12-03) */
   .pvp-lay{gap:6px; line-height:1}
   /* mission structures: the game's target avatar in a ring of the team's colour */
-  .pvp-mk.is-av{width:28px; height:28px; margin:-14px 0 0 -14px; border-radius:50%; overflow:hidden; border:2px solid #e8dcc4; background:#0d0c0a; box-shadow:0 0 0 1.5px #000, 0 2px 5px rgba(0,0,0,.6)}
+  .pvp-mk.is-av{width:calc(28px * var(--ts)); height:calc(28px * var(--ts)); margin:calc(-14px * var(--ts)) 0 0 calc(-14px * var(--ts)); border-radius:50%; overflow:hidden; border:2px solid #e8dcc4; background:#0d0c0a; box-shadow:0 0 0 1.5px #000, 0 2px 5px rgba(0,0,0,.6)}
   .pvp-mk.is-av.t1{border-color:#3d7bff}.pvp-mk.is-av.t2{border-color:#ff5a4e}
   .pvp-mk.is-av img{width:100%; height:100%; display:block; object-fit:cover}
-  .pvp-mk-core.is-av{width:34px; height:34px; margin:-17px 0 0 -17px; border-width:3px}
+  .pvp-mk-core.is-av{width:calc(34px * var(--ts)); height:calc(34px * var(--ts)); margin:calc(-17px * var(--ts)) 0 0 calc(-17px * var(--ts)); border-width:calc(3px * var(--ts))}
+  .pvp{--ts:1} .pvp-top{--ts:1}   /* --ts: map markers follow the token scale (set in place()); the layer swatches stay put */
+  /* menu art ทัพปะทะ (LN_ART.pvpClash): the Guild War render with heroes walking and fighting on it; sizes in cqh of the map box */
+  .ln-pvp{position:relative; height:min(62vh, 620px); max-height:100%; aspect-ratio:1274 / 2048; container-type:size}
+  .ln-pvp img.bg{width:100%; height:100%; display:block; border-radius:8px; box-shadow:0 24px 50px rgba(0,0,0,.6)}
+  .ln-pvp svg{position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none}
+  .ln-pvp-u{position:absolute; left:0; top:0; width:0; height:0; will-change:transform, opacity; transition:opacity .4s}
+  .ln-pvp-u .f{position:absolute; left:-1.95cqh; top:-1.95cqh; width:3.9cqh; height:3.9cqh; border-radius:50%; overflow:hidden; border:.4cqh solid #3d7bff; background:#0d0c0a; box-shadow:0 0 0 .25cqh #000, 0 .3cqh 1cqh rgba(0,0,0,.6); box-sizing:border-box}
+  .ln-pvp-u.r .f{border-color:#ff5a4e}
+  .ln-pvp-u .f img{width:100%; height:100%; display:block; transform:scale(1.12)}
+  .ln-pvp-u .nm{position:absolute; left:0; top:2.3cqh; transform:translateX(-50%); white-space:nowrap; font-size:1.7cqh; font-weight:600; color:#fff; padding:0 .8cqh; border-radius:.5cqh; background:rgba(0,0,0,.62); line-height:1.45}
+  .ln-pvp-u.b .nm{box-shadow:inset 0 -.25cqh #3d7bff}.ln-pvp-u.r .nm{box-shadow:inset 0 -.25cqh #ff5a4e}
+  .ln-pvp-burst{position:absolute; left:0; top:0; width:4.8cqh; height:4.8cqh; margin:-2.4cqh 0 0 -2.4cqh; pointer-events:none; opacity:0}
+  .ln-pvp-burst::before,.ln-pvp-burst::after{content:""; position:absolute; inset:0; background:radial-gradient(circle, #fff6d0 0, #ffd23f 30%, rgba(255,150,40,.6) 52%, transparent 70%); clip-path:polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 38%)}
+  .ln-pvp-burst::after{transform:rotate(45deg) scale(.7)}
+  .ln-thart .ln-pvp{height:100%}
   @media (min-width:901px){ html.tool-tab .stage{padding-top:20px; padding-bottom:0} }
   .tt{display:flex; flex-direction:column; gap:10px; color:var(--text)}
   .tt-head{display:flex; align-items:flex-end; justify-content:space-between; gap:8px 20px; flex-wrap:wrap}
@@ -33337,7 +33354,7 @@ const TOOLS = [
     title: "วางกลยุทธ์ PVP",
     shortTitle: "กลยุทธ์ PVP",
     fact: () => [PVP_MAP_ORDER.length, "แผนที่"],
-    art: ["tool:PvpMapM988"],   // the Guild War render; placeholder until the user picks art (2026-12-03)
+    collage: "pvpClash",   // drawn in code: LN_ART (user 2026-12-03, mock A "ทัพปะทะ": heroes walking and fighting on Guild War)
     category: "Map",
     icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15"/><path d="M15 6v15"/></svg>',
     mounted: false,
@@ -33449,9 +33466,12 @@ const PVP_SVG = {
   trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
   play: '<path d="M7 4l13 8-13 8z"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="1"/>',
-  close: '<path d="M18 6L6 18M6 6l12 12"/>'
+  close: '<path d="M18 6L6 18M6 6l12 12"/>',
+  split: '<rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="16" rx="1"/>'
 };
 const pvpIcon = (k) => '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + PVP_SVG[k] + '</svg>';
+// maps long enough to read better cut in half: the top half on the left, the bottom half on the right (user 2026-12-03, Victory Bridge only)
+const PVP_SPLIT_MAPS = ["M987"];
 const PVP_LIMITS = { heroes: 120, phases: 30, label: 24, note: 200, name: 40, slots: 50 };
 const PVP_PAN_KEYS = { KeyW: [0, -1], KeyA: [-1, 0], KeyS: [0, 1], KeyD: [1, 0] };   // W A S D move the view over the map
 
@@ -33530,6 +33550,7 @@ function mountPvpPlanner(root){
   root.innerHTML = '<div class="pvp">'
     + '<div class="pvp-top">'
     +   '<select class="pvp-map" data-pvp="map" aria-label="แผนที่">' + PVP_MAP_ORDER.map(k => '<option value="' + k + '">' + PVP_MAPS[k].name + '</option>').join("") + '</select>'
+    +   '<button type="button" class="pvp-btn pvp-ib" data-pvp="split" title="แบ่งแผนที่ครึ่งบน / ครึ่งล่าง วางเคียงกัน" aria-label="แบ่งแผนที่ครึ่งบน / ครึ่งล่าง วางเคียงกัน" hidden>' + pvpIcon("split") + '</button>'
     +   '<div class="pvp-layers" data-pvp="layers"></div>'
     +   '<span class="pvp-gap"></span>'
     +   '<div class="pvp-phasebar" data-pvp="phasebar">'
@@ -33549,7 +33570,7 @@ function mountPvpPlanner(root){
     +   '<button type="button" class="pvp-btn pvp-ib pvp-btn-gold" data-pvp="present" title="โหมดนำเสนอ (← → เปลี่ยนเฟส, Esc ออก)" aria-label="โหมดนำเสนอ (← → เปลี่ยนเฟส, Esc ออก)">' + pvpIcon("present") + '</button>'
     + '</div>'
     + '<div class="pvp-view" data-pvp="view">'
-    +   '<img class="pvp-img" data-pvp="img" alt="" draggable="false">'
+    +   '<div class="pvp-imgs" data-pvp="imgs"><img class="pvp-img" data-pvp="img" alt="" draggable="false"><img class="pvp-img" data-pvp="img2" alt="" draggable="false"></div>'
     +   '<svg class="pvp-svg" data-pvp="svg"><defs>'
     +     '<marker id="pvpArr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3d7bff"/></marker>'
     +     '<marker id="pvpArr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3" markerHeight="3" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff5a4e"/></marker>'
@@ -33561,7 +33582,7 @@ function mountPvpPlanner(root){
     +   '<div class="pvp-hint" data-pvp="hint"></div>'
     + '</div></div>';
   const $p = (k) => root.querySelector('[data-pvp="' + k + '"]');
-  const elView = $p("view"), elImg = $p("img"), elMarks = $p("marks"), elTokens = $p("tokens"), elArrows = $p("arrows"), elMl = $p("mlines");
+  const elView = $p("view"), elImg = $p("img"), elImg2 = $p("img2"), elImgs = $p("imgs"), elMarks = $p("marks"), elTokens = $p("tokens"), elArrows = $p("arrows"), elMl = $p("mlines");
   const visible = () => !root.hidden && document.documentElement.classList.contains("tool-pvp");
   const M = () => PVP_MAPS[plan.map];
   const ph = () => plan.phases[cur];
@@ -33580,13 +33601,22 @@ function mountPvpPlanner(root){
   const change = (fn) => { push(); fn(); save(); draw(); };
 
   // ---- view ----
-  const toScreen = (x, y) => { const m = M(); return [view.tx + x * m.w * view.s, view.ty + y * m.h * view.s]; };
-  const toMap = (cx, cy) => { const r = elView.getBoundingClientRect(), m = M(); return [(cx - r.left - view.tx) / (m.w * view.s), (cy - r.top - view.ty) / (m.h * view.s)]; };
+  const split = () => !!ui.split && PVP_SPLIT_MAPS.indexOf(plan.map) >= 0;
+  const gap = () => M().w * 0.15;
+  const dims = () => { const m = M(); return split() ? [m.w * 2 + gap(), m.h / 2] : [m.w, m.h]; };
+  const disp = (x, y) => { const m = M(); return !split() ? [x * m.w, y * m.h] : y < 0.5 ? [x * m.w, y * m.h] : [m.w + gap() + x * m.w, (y - 0.5) * m.h]; };
+  const toScreen = (x, y) => { const d = disp(x, y); return [view.tx + d[0] * view.s, view.ty + d[1] * view.s]; };
+  const toMap = (cx, cy) => {
+    const r = elView.getBoundingClientRect(), m = M(), dx = (cx - r.left - view.tx) / view.s, dy = (cy - r.top - view.ty) / view.s;
+    if (!split()) return [dx / m.w, dy / m.h];
+    return dx < m.w + gap() / 2 ? [dx / m.w, Math.min(dy / m.h, 0.4999)] : [(dx - m.w - gap()) / m.w, Math.max(0.5, dy / m.h + 0.5)];
+  };
   function fitView(){
     const W = elView.clientWidth, H = elView.clientHeight, m = M();
     if (!W || !H) return;
-    view.fit = view.s = Math.min(W / m.w, H / m.h) * 0.96;
-    view.tx = (W - m.w * view.s) / 2; view.ty = (H - m.h * view.s) / 2; view.user = false;
+    const [dw, dh] = dims();
+    view.fit = view.s = Math.min(W / dw, H / dh) * 0.96;
+    view.tx = (W - dw * view.s) / 2; view.ty = (H - dh * view.s) / 2; view.user = false;
     place();
   }
   function zoomAt(f, cx, cy){
@@ -33619,7 +33649,15 @@ function mountPvpPlanner(root){
   }
   function draw(){
     const m = M();
-    if (elImg.dataset.map !== plan.map){ elImg.src = TOOL_ART["PvpMap" + m.img] || ""; elImg.dataset.map = plan.map; elImg.style.width = m.w + "px"; elImg.style.height = m.h + "px"; drawLayers(); }
+    if (elImg.dataset.map !== plan.map){ elImg.src = elImg2.src = TOOL_ART["PvpMap" + m.img] || ""; elImg.dataset.map = plan.map; drawLayers(); }
+    { // the picture: whole, or its two halves side by side (the second copy shifted up by half and right by width + gap, each clipped to its half)
+      const sp = split();
+      for (const im of [elImg, elImg2]){ im.style.width = m.w + "px"; im.style.height = m.h + "px"; }
+      elImg.style.clipPath = sp ? "inset(0 0 50% 0)" : "";
+      elImg2.hidden = !sp;
+      elImg2.style.left = (m.w + gap()) + "px"; elImg2.style.top = (-m.h / 2) + "px"; elImg2.style.clipPath = "inset(50% 0 0 0)";
+      const sb = $p("split"); sb.hidden = PVP_SPLIT_MAPS.indexOf(plan.map) < 0; sb.classList.toggle("is-on", sp); sb.setAttribute("aria-pressed", sp ? "true" : "false");
+    }
     $p("map").value = plan.map;
     $p("notes").classList.toggle("is-on", !!ui.notes); $p("notes").setAttribute("aria-pressed", ui.notes ? "true" : "false");
     elMarks.innerHTML = m.marks.filter(k => ui.layers.indexOf(k[0]) < 0).map(k => {
@@ -33651,12 +33689,13 @@ function mountPvpPlanner(root){
   }
   // every view change: only positions move (the tokens keep their screen size whatever the zoom)
   function place(){
-    elImg.style.transform = "translate(" + view.tx + "px," + view.ty + "px) scale(" + view.s + ")";
+    elImgs.style.transform = "translate(" + view.tx + "px," + view.ty + "px) scale(" + view.s + ")";
     // token size follows the zoom only part way (user 2026-12-03: fixed 46 px was far too big on a zoomed-out 700 m map): 18 px x the square root of
     // the screen pixels per game metre, 20-64 px, x1.25 in present mode. Zooming in 4x makes tokens 2x bigger, not 4x.
     const ppm = view.s * M().w / (M().box[2] - M().box[0]), present = document.documentElement.classList.contains("tool-pvp-present");
     tk = Math.round(Math.min(64, Math.max(20, 18 * Math.sqrt(ppm))) * (present ? 1.25 : 1));
     root.firstElementChild.style.setProperty("--tk", tk + "px");
+    root.firstElementChild.style.setProperty("--ts", Math.min(1.5, Math.max(.7, tk / 40)).toFixed(3));   // map markers scale with the tokens, a little less (user 2026-12-03)
     for (const el of elMarks.children){ const [x, y] = toScreen(+el.dataset.x, +el.dataset.y); el.style.transform = "translate(" + x + "px," + y + "px)"; }
     for (const el of elTokens.children){ const p = posOf(+el.dataset.id); if (!p) continue; const [x, y] = toScreen(p[0], p[1]); el.style.transform = "translate(" + x + "px," + y + "px)"; }
     // movement arrows: where each hero stood in the phase before
@@ -33897,6 +33936,7 @@ function mountPvpPlanner(root){
     if (k === "exit") setPresent(false);
     if (k === "zoom") fitView();
     if (k === "padd" && plan.phases.length < PVP_LIMITS.phases){ setPlaying(false); finishAnim(); change(() => { plan.phases.splice(cur + 1, 0, { name: "", pos: JSON.parse(JSON.stringify(ph().pos)), notes: {} }); cur++; }); }   // positions copied, notes start empty (they are per phase)
+    if (k === "split"){ ui.split = !ui.split; pvpSave(PVP_UI_KEY, ui); lines = []; pending = null; draw(); fitView(); }
     if (k === "notes"){ ui.notes = !ui.notes; pvpSave(PVP_UI_KEY, ui); draw(); }
     if (k === "pdel" && plan.phases.length > 1){ setPlaying(false); finishAnim(); } if (k === "pdel" && plan.phases.length > 1) change(() => { plan.phases.splice(cur, 1); cur = Math.min(cur, plan.phases.length - 1); });
     if (k === "play") play();
@@ -33957,6 +33997,104 @@ function mountPvpPlanner(root){
 
   root._pvp = { openCode: (code) => openCode(code).catch(err => { closePop(); $p("hint").textContent = err.message; }), plan: () => plan };
   draw();
+}
+
+// ---- menu art "ทัพปะทะ" (LN_ART.pvpClash, user 2026-12-03): heroes spawn at Guild War's real start points and walk the real routes to fights at the
+// flags and switches; the winner walks on, the loser respawns at home; footprint dots that stay put and fade; random Thai names.
+// PVP_ART_GRID = Guild War's walkable grid (1 = blocked, 159 x 256 cells of 8 px on the 2048 px picture), made from the game's own WarFortress mesh
+// collider: upright faces that reach the floor block (walls, fences, bridge rails), flat low faces are decks, the moat's water blocks; gates and
+// archways stay open (recipe: docs/pvp-maps/README.md).
+const PVP_ART_GRID = { w: 159, h: 256, b64: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/h/AAAAAAAAAAAAAAAAAAAAAAH/8P/4AAAAAAAAAAAAAAAAAAAAP//h//4AAAAAAAAAAAAAAAAAAAH//8P//gAAAAAAAAAAAAAAAAAAD///h///4AAAAAAAAAAAAAAAAAD//+AP///4AAAAfgAAAAAAAAAAH//8AAB///gA/+H//wAAAAAAAD///+AMMB//////w///gAAAAAAD///+ABzgAf////+H//+AAAAAAGf///AAOcAcP////w///4AAAAAH7///B//z//wP///+H///gAAAAD/f//wMAEIAGA////w///8AAAAB/7//wBghhhAwB//gAAH//wAAAA//v/8AOYAAGGAD/wAQwI/+AAAH//95wABgAAAAwAAAAHOAAf4AAD//+AAAAMAAAAGAAA//5//x/AAA//+AAAABgAAAAwAAP//P//H4AAH//AAAAAMAAAAeAAB//5//4/AAB//wAAAABgAAAAwAAOCGGEHH4AAf/wAAAAAMAAAAGAAB5gAAY4/AAH/8AAAAABgAAAAwAAOAAAAHH4AB//H/n///8AAAAGAABwAAAA4/AAf/x/8////gAAAAwAAOAAAAHH4AD/8MAAAAAeAAAAeAAB4AAAB4/AA//BgAAAABAAAAAwAAHAAAAHH4AH/4MAAAAAAAAAAEAAAwAAAA5/AB/+BgAAAAAAAAAAgAAGAAAAHP4AP/wMAAAAAYAAAAEAAAwAAAA4/AD/4Bg/////wAAAA///+AAAAHHwAf8AMEAAAAMAAAAf///4AAAB4+AD/ABggAAABgAAAAwAAMAAAAHPwAfwAMEAAAAMAAAAAAAAAAAAA5+AH+ABggAAABgAAAAAAAAAAAAHPwA/gAMEAAAAOAAAAEAAAgAAAA5+AH9//x/wAABwAAADwAAPAAAAHHwA/v/+P+AAAMAAAAH///wAAAB4+AP5owhhwAABgAAAAgAAGAAAAHPwB/MAAEOAAAMAAAAEAAAwAAAA5+AP5gAAAwAABgAAAAgAAGAAAAHPwB/MAAAGAAAMMIYIEAAAwAAAA5+AP5oAAAwAAB/j///gAAHAAAAHPgA/PAAAGAAAP+f//8AAAwAAAB58AH54AABwAAABhgAAAAAGAAAAPPgA+MAAAGAAAAIMAAAAAAwAAAA4+AHxgAAAwAAABBgAAAAAGAAAAHHwB+MAAAGAAAAIMAAAAAAwAAAA4+APxgAAAwAAABBgAAAAAGAAAAHHwD+/AAAGAAAAIMAAAAf/wAAAR4+APngAABwAAABBgAAAD/9AAAA/HwAAAAAAGAAAAIMAAAAYAYAAAP4+AAAAAAAwAAABBgAAADjAAAABgHwAAAAAAGAAAAIMAAAAYAAAAAMA+AOHgAAAwAAABBgAAADAAAAABgHwD8/AAAGP///+f8AAAYAAAAAMA+APjgAABx////h/gAADgAAAADgHwB8MAAAGMEEEMIMAAAYAAAAAMA+APxgAAAxjAAAABgAADAAAAABgHwB+MAAAGMAAAAAMAAAYAAAAAMA+APxgAAAxgAAAABgAADAAAAABgHwB+PAAAGMAAAAAP///4AAAAAMB+APxgAAA/gAAAAD////gAAAADgPwB/MAAAD4AAAAAMAAAYAAAAAMBwAH5gAABAwAAAAAAAAAAAAAAAABwA+MAAAAAAAAAAAAAAAAAAAAAB+AHxgAAAAAAAAABgAADAAAAABgP4A+MAAAAAAAAAAf/wD+AAAAAeD+AHx4AAAAAAAAAB//B/AAAAABg/wA+MAAAAAAAAAAMAMIYAAAAAMH8AHxoAABAQAAAABgBhBAAAAABh/gA/NAAAICAAAAAMAMIIAAAAAMP4AH5gAAAfAAAAABgBhBAgghhBh/AA/MAAAGMAAAAA8AMIP///8f8PwAH5gQghxgAAAABgBhB////z/h+AA/NCGEOMAAAAAMAMIAAAAMGAfwAH5/5//xgAAAABgBhAAAABAwD+AA/H/PAAMAAAAGcAMIAAAAIGA/wAH4BgQABxhBCCBgAhgAAABAwP+AA/gMCAAMAIIQQMAEEAAAAIGB/wAH8BgQAB//j///gAggAAABAwP+AA/gMCAAAAceAAAAEEAAAAIGB/wAH8BgQAAABBAAAAAggAAADAwP+AA/wMCAAAAIIAAAAEEAAAAYGB/wAH+BgQAAABBAAAAAggAAADAwP+AA/wMCAAAAIIAAAAEEAAAAYMB/wAH+BgQAAABBAAAAAggAAADBgP+AA/wMGAAAAIIAAAAEEAAAAYMB/wAH8BggAAABBAAAADxwAAADBgH+AB/gMEAAAAIIAH//+P/8AAYMA/wAP4BggAAABBABgQQggggADBgD+AB+AMEAAAAMIAMCCEEEcAAYMAfwAPwBggAAAAhgBxAAAAAgAHn/D+AB+AMEAAAAEMAMAAAAAEf/8/8fwAPwBhgAAAAhgBgAAAAAjhBCFj+AD8P+f///8EMAMAAAAAEcIIQMfwAfh/x////whgB4AAAAAjAAABj+AD8MEMIIMGEMAMAAAAAH4AAAMfwA/hgAAAAAwhgBgAAAADAgAAFj+AH4MAAAAAGEMAMAAAAAYEAAAsfwB/BgAAAAAwhgBgAAAAAAAAABj+APwMAAAAAH8H/8AAAAAAAAAA8PwB+B4AAAAB+Af/wAAAAAAAAABh+APgMAAAAAGAAAMAAAAAAAAAAMPwB8AAAAAAAAAAAAAAAAAAAAABh/AMAAAAAAAAAAAAAAAAAYEAAAMP4AcBgAAAAAwAABgAAAAA+AAABh/APwPAAAAAP///+AAAAAH4AAAMP4B+BgAAAAA////gAAAAAjAAAHj/AP4MAAAAAGAAAMAAAAAEYAAAMf4B/BgAAAAAwAABgAAAAAjAAABj/AP4MAAAAAGAAAMAAAAGMYAAAMf4B/BgAAAAAwAABghhBBgjAAABj/AP4OAAAAAOAAAP+P///8cAAAOf4B/BgAAAAAwAAB/z////jAAAH7/APwMAAAAAGAAAAEEAAAAYAAAPBwB+BgAAAAAwAAAAggAAADAAAAAAAPwMAAAADOAAAAEEAAAAYAAAAAAB+fgAAAwAwAAAAggAAADAAAAAAAPz4AAAC/+AAAAEEAAAAcAAAPfwB+cQAAAP/wAAAAggAAADAAAH7+APzAAAABAAAAAAEEAAAAYAAAMfwD+YAAAAIAAAAAAggAAADAAABn+AfzAAAABAAAAAAEEAAAAYAAAM/wH+YAAAAIAAAAAAggAAADAAABn+A/jgAAABAAAAAAEMAAAAcAAAc/wH8cAAAAIAAB///z/gAADAAAHn+A/nAAAAHAAAP//+P8AAAYAAAs/wH84AAAAIAABgwwhggAADAAABn+A/nAAAABAAAMAAAAEAAAYAAAM/wH84AAAAIAABgAAAAgAADgAABn+A/nAAAABAAAMAAAAEAAAcMIIs/wH88AAAAP///gAAAAgAAD/j//n8A/nAAAAHgAAeAAAAcAAAP8f/9/gH84AAAAIAABAAAADgAAABBgAP8A/nAAAAAAAAAAAAAEAAAAIMAB/gH84AAAAAAAAAAAAAgAAABBgAf8A/nAAAABgAAMAAAAEAAAAIMAD/gH88AAAA////wAAAAgAAABBgA/4A/nAAAAB///8AAAAf////4MAP/AH84AAAAIAABgAAAAwAAAABgD/4A/nAAAABgAAMAAAAAAAAAAMAf/AH84AAAAMAABgAAAAAAAAABgH/wA/nAAAADgAAMAAAAEAAAAAMD/+AH88AAAA8AABwAAADwAAAABg//gA/nAAAABgAAcAAAAH///9/8P/4AH84AAAAMAADgAAAA////P/H//AA/nAAAABgAAcAAAAEAAAAAB//wAH88wAAMcAADgAAAAgAAAAAf/8AA/nBDDCBgAAcAAAAEAAAAAP//AAH8//8f/8AADwAAAAgAAAAf//wAA/n//n//gAAcAAAAEAAAAf//8AAH8f/0//4AADgAAAAgB/wH//+AAA/wADnAAB+AcAAAAED//9///AAAH//gIYMP/4DzAAAwg///v/8AAAA///8AH///wcEMMIEP//+/8AAAAD///4f////jgAhAAj///34AAAAAP///D////+f/+f/8f//+wAAAAAA///4f////5wBzgAH///wAAAAAAB///D///f/wAOcAD//+AAAAAAAAAf/4f/wAH/8Bhn///8AAAAAAAAAAP/D/wAAf/+AH///4AAAAAAAAAAAAAAAAAA///h///wAAAAAAAAAAAAAAAAAAB//8P//4AAAAAAAAAAAAAAAAAAAH//h//+AAAAAAAAAAAAAAAAAAAAP/8P//AAAAAAAAAAAAAAAAAAAAA//h/+AAAAAAAAAAAAAAAAAAAAAAf8OAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" };
+const PVP_ART_NAMES = ["เจ้าป่า","ฟ้าใส","น้องเหมียว","ซามูไรน้อย","ลุงหมี","ข้าวเหนียว","มะม่วงมัน","สายฟ้า","นักล่าเงา","ใบเตย","กุ้งแห้ง","ปลาทองซ่า","จอมยุทธ์","หมูกรอบ","เพชรน้ำหนึ่ง","ส้มตำปู","ดาวเหนือ","ต้นกล้า","พายุทราย","นางฟ้าตัวร้าย","ขุนแผน","แม่มดน้อย","ไก่ทอด","ลมหนาว","ทับทิม","พระจันทร์","หมาป่าดำ","บอสใหญ่","ชาเย็น","โกโก้","ปีศาจแดง","มังกรฟ้า"];
+let pvpArtNav = null;
+function pvpArtNavOf(){   // the grid, decoded once, with BFS distance fields per target cell and a route finder
+  if (pvpArtNav) return pvpArtNav;
+  const GW = PVP_ART_GRID.w, GH = PVP_ART_GRID.h, raw = atob(PVP_ART_GRID.b64), BL = new Uint8Array(GW * GH);
+  for (let i = 0; i < GW * GH; i++) BL[i] = (raw.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1;
+  const free = (x, y) => x >= 0 && y >= 0 && x < GW && y < GH && !BL[y * GW + x];
+  const cellOf = (p) => { const cx = Math.min(GW - 1, p[0] * GW | 0), cy = Math.min(GH - 1, p[1] * GH | 0);
+    for (let r = 0; r < 12; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (Math.max(Math.abs(dx), Math.abs(dy)) === r && free(cx + dx, cy + dy)) return [cx + dx, cy + dy];
+    return [cx, cy]; };
+  const fields = new Map();
+  const field = (c) => { const k = c[0] + "," + c[1]; if (fields.has(k)) return fields.get(k);
+    const D = new Int32Array(GW * GH).fill(-1), q = new Int32Array(GW * GH); let h = 0, t = 0; D[c[1] * GW + c[0]] = 0; q[t++] = c[1] * GW + c[0];
+    while (h < t){ const i = q[h++], x = i % GW, y = i / GW | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]){ const X = x + dx, Y = y + dy; if (free(X, Y) && D[Y * GW + X] < 0){ D[Y * GW + X] = D[i] + 1; q[t++] = Y * GW + X; } } }
+    fields.set(k, D); return D; };
+  const los = (a, b) => { let x0 = a[0], y0 = a[1]; const x1 = b[0], y1 = b[1], dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy;
+    for (;;){ if (!free(x0, y0)) return false; if (x0 === x1 && y0 === y1) return true; const e2 = 2 * e;
+      if (e2 >= dy && e2 <= dx && (!free(x0 + sx, y0) || !free(x0, y0 + sy))) return false;   // no corner cutting
+      if (e2 >= dy){ e += dy; x0 += sx; } if (e2 <= dx){ e += dx; y0 += sy; } } };
+  const route = (from, to) => {   // down the distance field, then pulled into straight runs that keep line of sight
+    const a = cellOf(from), b = cellOf(to), D = field(b); let c = a; const cells = [c];
+    if (D[c[1] * GW + c[0]] < 0) return [from, to];
+    for (let n = 0; n < 4000 && D[c[1] * GW + c[0]] > 0; n++){ let best = null, bd = D[c[1] * GW + c[0]];
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]){ const X = c[0] + dx, Y = c[1] + dy;
+        if (!free(X, Y) || (dx && dy && (!free(c[0] + dx, c[1]) || !free(c[0], c[1] + dy)))) continue; const v = D[Y * GW + X]; if (v >= 0 && v < bd){ bd = v; best = [X, Y]; } }
+      if (!best) break; c = best; cells.push(c); }
+    const out = [cells[0]]; let i = 0;
+    while (i < cells.length - 1){ let j = cells.length - 1; while (j > i + 1 && !los(cells[i], cells[j])) j--; out.push(cells[j]); i = j; }
+    return out.map(([x, y]) => [(x + .5) / GW, (y + .5) / GH]); };
+  return (pvpArtNav = { route });
+}
+let pvpArtRaf = 0;
+function pvpArtStop(){ cancelAnimationFrame(pvpArtRaf); pvpArtRaf = 0; }
+function pvpArtStart(box){
+  pvpArtStop(); if (!box) return;
+  const nav = pvpArtNavOf(), marks = PVP_MAPS.M988.marks, of = (l) => marks.filter(k => k[0] === l).map(k => [k[1], k[2]]);
+  const START = of("start"), SITES = of("flag").concat(of("switch")), BLUE = START.filter(p => p[1] > .5), RED = START.filter(p => p[1] < .5);
+  const FACES = CLASS_ORDER.flatMap(c => (CLASS_HERO_COLORS[c] || []).slice(0, 3)).filter(Boolean);
+  const ASP = PVP_MAPS.M988.h / PVP_MAPS.M988.w, SPEED = 0.075;   // map heights per second
+  const len = (pts) => { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], (pts[i][1] - pts[i - 1][1]) * ASP); return L; };
+  const at = (pts, s) => { for (let i = 1; i < pts.length; i++){ const l = Math.hypot(pts[i][0] - pts[i - 1][0], (pts[i][1] - pts[i - 1][1]) * ASP); if (s <= l || i === pts.length - 1){ const u = l ? Math.min(1, s / l) : 1; return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * u, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * u]; } s -= l; } return pts[pts.length - 1]; };
+  const pick = (a) => a[Math.random() * a.length | 0], svg = box.querySelector("svg"), used = new Set();
+  const nameOf = () => { let n; do n = pick(PVP_ART_NAMES); while (used.has(n) && used.size < PVP_ART_NAMES.length - 1); used.add(n); return n; };
+  const unit = (team) => { const el = document.createElement("div"); el.className = "ln-pvp-u " + (team ? "r" : "b"); el.innerHTML = '<span class="f"><img alt=""></span><span class="nm"></span>'; box.appendChild(el); return { team, el, foot: [] }; };
+  const spawn = (u) => { if (u.name) used.delete(u.name); u.name = nameOf(); u.el.querySelector(".nm").textContent = u.name; u.el.querySelector("img").src = pick(FACES) || ""; u.pos = pick(u.team ? RED : BLUE).slice(); u.el.style.opacity = 1; };
+  const walk = (u, to, now) => { u.pts = nav.route(u.pos, to); u.t0 = now; };
+  // every hero walks to a spot (a flag or a switch) and waits there a moment, then picks another; a blue and a red that come within reach stop and
+  // clash where they meet (at a spot or on the way); the loser falls and comes back from home, the winner walks on to a new spot
+  const REACH = .045, units = [], t0 = performance.now();
+  const bursts = [], burstOf = () => bursts.find(x => !x.busy) || (bursts.push({ el: Object.assign(document.createElement("div"), { className: "ln-pvp-burst" }) }), box.appendChild(bursts[bursts.length - 1].el), bursts[bursts.length - 1]);
+  const go = (u, now) => { let s; do s = pick(SITES); while (s === u.goal); u.goal = s; walk(u, s, now); u.mode = "walk"; };
+  for (let i = 0; i < 14; i++){ const u = unit(i % 2); spawn(u); u.t0 = t0; go(u, t0 - Math.random() * 6000); units.push(u); }
+  const frame = (now) => {
+    if (!box.isConnected){ pvpArtStop(); return; }
+    pvpArtRaf = requestAnimationFrame(frame);
+    if (viewMenu.hidden || document.hidden) return;
+    const W = box.clientWidth, H = box.clientHeight; let dots = "";
+    for (const u of units){
+      if (u.mode === "dead"){ if (now >= u.back){ spawn(u); go(u, now); } continue; }
+      let q = u.pos;
+      if (u.mode === "walk" || u.mode === "wait"){
+        const s = Math.max(0, (now - u.t0) / 1000 * SPEED), L = len(u.pts); q = at(u.pts, s);
+        if (s >= L && u.mode === "walk"){ u.mode = "wait"; u.until = now + 1500 + Math.random() * 2000; }
+        if (u.mode === "wait" && now > u.until) go(u, now);
+        const lf = u.foot[u.foot.length - 1];   // a footprint every ~1.5 % of the height; it never moves, then fades
+        if (u.mode === "walk" && (!lf || Math.hypot(lf.x - q[0], (lf.y - q[1]) * ASP) > .015)) u.foot.push({ x: q[0], y: q[1], t: now });
+      }
+      if (u.mode === "fight"){ const f = u.fight, w = (now - f.t0) / 260, k = u === f.a ? -1 : 1;   // both bob round the meeting point
+        q = [f.at[0] + k * (.02 + Math.sin(w * 2.2) * .007), f.at[1] + Math.cos(w * 3 + (k > 0 ? 1 : 0)) * .006]; }
+      u.pos = q; u.el.style.transform = "translate(" + q[0] * W + "px," + q[1] * H + "px)";
+    }
+    // meetings: the first blue / red pair within reach that are both free (walking or waiting) start a clash at their midpoint
+    for (const a of units){ if (a.team || (a.mode !== "walk" && a.mode !== "wait")) continue;
+      for (const b of units){ if (!b.team || (b.mode !== "walk" && b.mode !== "wait")) continue;
+        if (Math.hypot(a.pos[0] - b.pos[0], (a.pos[1] - b.pos[1]) * ASP) < REACH){
+          const f = { a, b, t0: now, at: [(a.pos[0] + b.pos[0]) / 2, (a.pos[1] + b.pos[1]) / 2], burst: burstOf() }; f.burst.busy = true;
+          a.mode = b.mode = "fight"; a.fight = b.fight = f; break; } } }
+    // clashes: sparks for 1.6 s, then one falls
+    for (const u of units){ const f = u.fight; if (u.mode !== "fight" || u !== f.a) continue;
+      const ph = (now - f.t0) / 1600, pulse = (ph * 4) % 1;
+      f.burst.el.style.opacity = 1 - pulse; f.burst.el.style.transform = "translate(" + f.at[0] * W + "px," + f.at[1] * H + "px) scale(" + (.6 + pulse * .9) + ") rotate(" + ph * 180 + "deg)";
+      if (ph >= 1){ f.burst.el.style.opacity = 0; f.burst.busy = false;
+        const lose = Math.random() < .5 ? f.a : f.b, win = lose === f.a ? f.b : f.a;
+        lose.mode = "dead"; lose.back = now + 1100; lose.el.style.opacity = 0; lose.fight = win.fight = null;
+        go(win, now); } }
+    for (const u of units){ u.foot = u.foot.filter(f => now - f.t < 1700); const c = u.team ? "255,90,78" : "61,123,255";
+      for (const f of u.foot) dots += '<circle cx="' + (f.x * W).toFixed(1) + '" cy="' + (f.y * H).toFixed(1) + '" r="2" fill="rgba(' + c + "," + (0.7 * (1 - (now - f.t) / 1700)).toFixed(3) + ')"/>'; }
+    svg.innerHTML = dots;
+  };
+  pvpArtRaf = requestAnimationFrame(frame);
 }
 // GoldenKingBug spawn map (Needle Cave, Three.js), embedded 2026-10-10 (was a claude.ai link-out).
 // GKB_PAYLOAD = gzip(base64) of one JS source: Three.js r128 + the cave mesh + the map code, built by a scratch script
@@ -41345,6 +41483,13 @@ const LN_ART = {
   },
   // สารานุกรมสถานะ (user 2026-11-16): status icons raining, every distinct icon but the "?" one (statusRainHtml); the thumb is a still SVG whose
   // icons sit once in <defs> and are placed with <use>
+  // วางกลยุทธ์ PVP: the Guild War render; on the stage heroes walk the real routes and fight (pvpArtStart); the thumb is the map with four still heroes
+  pvpClash(mode) {
+    const img = '<img class="bg" src="' + (TOOL_ART.PvpMapM988 || "") + '" alt="">';
+    if (mode === "stage") return '<div class="ln-pvp" aria-hidden="true">' + img + '<svg></svg></div>';
+    const still = [[.5, .62, 0], [.42, .4, 1], [.62, .5, 0], [.3, .55, 1]].map(([x, y, r], i) => '<div class="ln-pvp-u ' + (r ? "r" : "b") + '" style="transform:translate(' + x * 100 + 'cqw,' + y * 100 + 'cqh)"><span class="f"><img alt="" src="' + ((CLASS_HERO_COLORS[CLASS_ORDER[i * 3]] || [])[0] || "") + '"></span></div>').join("");
+    return '<div class="ln-pvp" aria-hidden="true">' + img + still + "</div>";
+  },
   statusRain(mode) {
     if (mode !== "thumb") return statusRainHtml({ cls: "is-stage", seed: 11, icons: 60, cols: 14, perCol: 13, speed: [2.2, 1.8] });
     const p = mode[0], icons = statusRainPick(5, 24), r = statusRnd(29);
@@ -41681,7 +41826,7 @@ function mountLauncher(root){
       '<h1 class="ln-title">' + lines(t.title).map((l, k) => '<span style="animation-delay:' + k * 70 + 'ms">' + l + "</span>").join("") + "</h1>" +
       // the เปิด seal only on the main tools (user 2026-10-18; three since 2026-11-08); the others open from their art or thumb
       (fact || isMain(t) ? '<div class="ln-cta">' + (fact ? '<div class="ln-fact"><b>' + fact[0] + "</b><span>" + fact[1] + "</span></div>" : "") + (isMain(t) ? '<a class="ln-play"' + toolLink(t) + '><span class="ln-seal"><span>เปิด</span></span></a>' : "") + "</div>" : "");
-    clearInterval(guideTimer); clearTimeout(wallTimer); clearTimeout(mirTimer);
+    clearInterval(guideTimer); clearTimeout(wallTimer); clearTimeout(mirTimer); pvpArtStop();
     stage.classList.toggle("is-wall", t.collage === "skills");
     stage.classList.toggle("is-guide", t.collage === "classStory" && guides.length > 0);
     stage.classList.toggle("is-mirror", t.collage === "mirror");
@@ -41693,6 +41838,7 @@ function mountLauncher(root){
     else if (LN_ART[t.collage]) {   // drawn in code (LN_ART); the art opens its tool like the portraits do
       art.innerHTML = '<a class="ln-artlink"' + toolLink(t) + ' aria-label="' + toolLabel(t) + '"><span class="ln-lift">' + LN_ART[t.collage]("stage") + "</span></a>";
       if (t.collage === "svcSplit") splitStart();
+      if (t.collage === "pvpClash") pvpArtStart(art.querySelector(".ln-pvp"));
       if (t.collage === "mirror") mirStart(art.querySelector(".ln-mirror"));
       if (t.collage === "monsterOrbit") { LN_MON.fill(art.querySelector(".ln-orbit")); if (matchMedia("(hover: none)").matches) setTimeout(() => { const o = art.querySelector(".ln-orbit"); if (o) o.classList.add("is-hot"); }, 450); }
     }
@@ -41858,6 +42004,7 @@ mountMenuThanks($("#launch"));   // ขอบคุณผู้ร่วมส�
 const CHANGELOG_DATA = {
   recent30Days: CHANGELOG_ARCHIVE.recent30Days,
   entries: [
+    ["2026-12-03T04:41:33Z", "feat(bible): วางกลยุทธ์ PVP ภาพเมนูใหม่ ทัพปะทะ (ฮีโร่เดินตามเส้นทางจริงและปะทะกันใน Guild War) แบ่งแผนที่ Victory Bridge วางเคียงกัน และไอคอนบนแผนที่ปรับขนาดตามการซูม"],
     ["2026-12-03T04:09:02Z", "feat(bible): วางกลยุทธ์ PVP แสดงสิ่งก่อสร้างภารกิจ (แกนหลัก หอคอย Life Tower ประตู) ด้วยไอคอนจากเกม ปุ่มเฟสแบบแท็บ ปุ่มไอคอน และขนาดฮีโร่ปรับตามการซูมบางส่วน"],
     ["2026-12-03T04:02:55Z", "feat(bible): เครื่องมือใหม่ วางกลยุทธ์ PVP แผนที่ PVP ทั้ง 9 แบบมองจากด้านบน วางฮีโร่ทีละเฟส ลูกศรการเคลื่อนที่ วัดระยะ โหมดนำเสนอ บันทึกและแชร์โค้ดแผน"],
     ["2026-11-30T09:19:02Z", "feat(bible): ไกด์อาชีพบนมือถือ ตัวแบ่งหน้าเป็นเส้นทองพร้อมเลขหน้า (หน้า 2, 3, …) แต่ละส่วนจึงไม่ติดกัน"],
