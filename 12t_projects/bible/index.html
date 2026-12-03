@@ -8791,6 +8791,23 @@
   .ln-pvp-burst::after{transform:rotate(45deg) scale(.7)}
   .ln-thart .ln-pvp{height:100%}
   .ln-thart .ln-pvp img.bg{border-radius:6px}
+  /* skill ranges (user 2026-12-03): the real hit areas, team-coloured, under the heroes */
+  .pvp-sk{stroke-width:1.6; stroke-linejoin:round}
+  .pvp-sk{fill:none; stroke-width:1.1}.pvp-sk.s1{stroke:rgba(110,160,255,.5)}.pvp-sk.s2{stroke:rgba(255,130,120,.5)}
+  .pvp-skf{opacity:.24}.pvp-skf.s1 polygon{fill:#3d7bff}.pvp-skf.s2 polygon{fill:#ff5a4e}
+  .pvp-sk.is-ring{fill:none; stroke-dasharray:6 5; stroke-width:1.4; opacity:.75}
+  .pvp-sk-line{fill:none; stroke-width:3; stroke-linecap:round}.pvp-sk-line.s1{stroke:#6ea0ff}.pvp-sk-line.s2{stroke:#ff8278}
+  .pvp-pop-ed{width:330px}
+  .pvp-sk-list{display:grid; gap:4px}
+  .pvp-sk-row{display:grid; grid-template-columns:24px 1fr 90px auto; align-items:center; gap:6px; font-size:12px}
+  .pvp-sk-row img{width:24px; height:24px; border-radius:4px; display:block}
+  .pvp-sk-row span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .pvp-sk-row input[type=range]{width:90px; accent-color:var(--gold)}
+  .pvp-sk-pick{display:flex; flex-wrap:wrap; gap:3px; max-height:112px; overflow:auto; padding:4px 2px 2px}
+  .pvp-sk-pick button{width:30px; height:30px; padding:0; border:1px solid transparent; border-radius:5px; background:none; cursor:pointer; transition:transform .12s}
+  .pvp-sk-pick button:hover{transform:translateY(-1px)}
+  .pvp-sk-pick button.is-on{border-color:var(--gold)}
+  .pvp-sk-pick img{width:100%; height:100%; display:block; border-radius:4px}
   @media (min-width:901px){ html.tool-tab .stage{padding-top:20px; padding-bottom:0} }
   .tt{display:flex; flex-direction:column; gap:10px; color:var(--text)}
   .tt-head{display:flex; align-items:flex-end; justify-content:space-between; gap:8px 20px; flex-wrap:wrap}
@@ -33480,7 +33497,28 @@ const PVP_SVG = {
 const pvpIcon = (k) => '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + PVP_SVG[k] + '</svg>';
 // maps long enough to read better cut in half: the top half on the left, the bottom half on the right (user 2026-12-03, Victory Bridge only)
 const PVP_SPLIT_MAPS = ["M987"];
-const PVP_LIMITS = { heroes: 120, phases: 30, label: 24, note: 200, name: 40, slots: 50 };
+const PVP_LIMITS = { heroes: 120, phases: 30, label: 24, note: 200, name: 40, slots: 50, skills: 4 };
+// the skills a class can show on the map: its cards with a `reach` (no server-only cards: the map is the BB map), actives first
+function pvpSkillsOf(cls){ return SKILLS.filter(s => s.class === cls && s.reach && !s.onlyServer && !/_zombie/.test(s.id)).sort((a, b) => (a.passive ? 1 : 0) - (b.passive ? 1 : 0)); }
+const pvpShapeCache = new Map();
+// a card's top-down footprint in metres round the caster (x right, z forward): one entry per drawn part of its final picture; rings are outlines, lines are strokes
+function pvpSkillShapes(id){
+  if (pvpShapeCache.has(id)) return pvpShapeCache.get(id);
+  const s = SKILLS.find(x => x.id === id); let out = [];
+  try {
+    const parts = reachPartsWith(s, s.maxRank || 1, (d) => (d && d.maxRank != null ? d.maxRank : undefined)).filter(p => p.final !== false && !p.unknown && p.shape !== "self");
+    out = parts.map(p => {
+      const m = reachMesh(p), pts = m.verts.map(v => [v[0], v[2]]);
+      if (p.shape === "ring" || p.shape === "line") return { kind: p.shape, pts };
+      const hull = (P) => { P = P.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); const lo = [], up = [];
+        for (const q of P){ while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+        for (const q of P.slice().reverse()){ while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+        return lo.slice(0, -1).concat(up.slice(0, -1)); };
+      return { kind: "area", pts: hull(pts) };
+    }).filter(x => x.pts.length > 1);
+  } catch (e) { out = []; }
+  pvpShapeCache.set(id, out); return out;
+}
 const PVP_PAN_KEYS = { KeyW: [0, -1], KeyA: [-1, 0], KeyS: [0, 1], KeyD: [1, 0] };   // W A S D move the view over the map
 
 function pvpNewPlan(map){ return { map: PVP_MAPS[map] ? map : PVP_MAP_ORDER[0], heroes: [], phases: [{ name: "", pos: {}, notes: {} }] }; }
@@ -33501,12 +33539,15 @@ function pvpClean(raw){
   if (phases.length) plan.phases = [];
   const clamp = (v) => Math.min(1, Math.max(0, Number(v)));
   phases.forEach((p, i) => {
-    const prev = plan.phases[i - 1], out = { name: String((p && p.name) || "").slice(0, PVP_LIMITS.name), pos: {}, notes: {} };
+    const prev = plan.phases[i - 1], out = { name: String((p && p.name) || "").slice(0, PVP_LIMITS.name), pos: {}, notes: {}, skills: {} };
     for (const h of plan.heroes){
       const q = p && p.pos && p.pos[h.id];
       out.pos[h.id] = Array.isArray(q) && isFinite(q[0]) && isFinite(q[1]) ? [clamp(q[0]), clamp(q[1])] : prev ? prev.pos[h.id].slice() : [0.5, 0.5];
       const n = p && p.notes && p.notes[h.id];
       if (n) out.notes[h.id] = String(n).slice(0, PVP_LIMITS.note);
+      const sk = (p && p.skills && Array.isArray(p.skills[h.id]) ? p.skills[h.id] : []).filter(x => Array.isArray(x) && SKILLS.some(s => s.id === x[0] && s.class === h.cls && s.reach))
+        .slice(0, PVP_LIMITS.skills).map(x => [x[0], ((Math.round(Number(x[1]) || 0) % 360) + 360) % 360]);
+      if (sk.length) out.skills[h.id] = sk;
     }
     plan.phases.push(out);
   });
@@ -33517,7 +33558,8 @@ async function pvpPack(plan){
   const p = pvpClean(plan), idx = new Map(p.heroes.map((h, i) => [h.id, i]));
   const c = { m: p.map, h: p.heroes.map(h => [CLASS_ORDER.indexOf(h.cls), h.v, h.side, h.label]),
     p: p.phases.map(ph => [ph.name, p.heroes.map(h => [Math.round(ph.pos[h.id][0] * 1000), Math.round(ph.pos[h.id][1] * 1000)]),
-      Object.fromEntries(Object.entries(ph.notes).map(([id, t]) => [idx.get(Number(id)), t]))]) };
+      Object.fromEntries(Object.entries(ph.notes).map(([id, t]) => [idx.get(Number(id)), t])),
+      Object.fromEntries(Object.entries(ph.skills || {}).map(([id, l]) => [idx.get(Number(id)), l]))]) };
   const raw = new TextEncoder().encode(JSON.stringify(c));
   let best = raw, flag = 0;
   if (typeof CompressionStream !== "undefined"){
@@ -33540,7 +33582,8 @@ async function pvpUnpack(code){
   const heroes = (c.h || []).map((h, i) => ({ id: i + 1, cls: CLASS_ORDER[h[0]], v: h[1], side: h[2], label: h[3] }));
   return pvpClean({ map: c.m, heroes, phases: (c.p || []).map(ph => ({ name: ph[0],
     pos: Object.fromEntries(heroes.map((h, i) => [h.id, ph[1] && ph[1][i] ? [ph[1][i][0] / 1000, ph[1][i][1] / 1000] : null])),
-    notes: Object.fromEntries(Object.entries(ph[2] || {}).map(([i, t]) => [Number(i) + 1, t])) })) });
+    notes: Object.fromEntries(Object.entries(ph[2] || {}).map(([i, t]) => [Number(i) + 1, t])),
+    skills: Object.fromEntries(Object.entries(ph[3] || {}).map(([i, l]) => [Number(i) + 1, l])) })) });
 }
 function pvpLoad(key, fallback){ try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; } }
 function pvpSave(key, v){ try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
@@ -33721,7 +33764,20 @@ function mountPvpPlanner(root){
           + '<circle class="pvp-ghost s' + h.side + '" cx="' + x0 + '" cy="' + y0 + '" r="7"/>';
       }
     }
-    elArrows.innerHTML = a;
+    // skill ranges: each shown skill's footprint round its hero, metres -> screen (ppm), turned by its facing (0 = up, clockwise)
+    let rs = "";   // drawn under the arrows
+    { const bx = M().box, ppm = view.s * M().w / (bx[2] - bx[0]), sk = ph().skills || {};
+      for (const h of plan.heroes){ const list = sk[h.id]; if (!list) continue; const p0 = posOf(h.id); if (!p0) continue; const [hx, hy] = toScreen(p0[0], p0[1]);
+        for (const [cid, ang] of list){ const th = ang * Math.PI / 180, c = Math.cos(th), s = Math.sin(th);
+          const pt = ([x, z]) => (hx + (x * c + z * s) * ppm).toFixed(1) + "," + (hy + (x * s - z * c) * ppm).toFixed(1);
+          // one flat fill per skill (a group opacity, so its overlapping hit copies do not stack darker), then the outlines and lock rings on top
+          const sh = pvpSkillShapes(cid), areas = sh.filter(f => f.kind === "area");
+          if (areas.length) rs += '<g class="pvp-skf s' + h.side + '">' + areas.map(f => '<polygon points="' + f.pts.map(pt).join(" ") + '"/>').join("") + '</g>';
+          for (const f of sh){
+            if (f.kind === "line") rs += '<polyline class="pvp-sk-line s' + h.side + '" points="' + f.pts.map(pt).join(" ") + '"/>';
+            else rs += '<polygon class="pvp-sk ' + (f.kind === "ring" ? "is-ring " : "") + "s" + h.side + '" points="' + f.pts.map(pt).join(" ") + '"/>';
+          } } } }
+    elArrows.innerHTML = rs + a;
     let s = "";
     const all = lines.slice(); if (pending && hover) all.push([pending, hover]);
     for (const [p, q] of all){
@@ -33777,9 +33833,28 @@ function mountPvpPlanner(root){
       + '<div class="pvp-vars">' + [0, 1, 2, 3, 4].map(v => '<button type="button" data-v="' + v + '" class="' + (h.v === v ? "is-on" : "") + '" title="สีที่ ' + (v + 1) + '"><img src="' + pvpFace(h.cls, v) + '" alt=""></button>').join("") + '</div>'
       + '<label class="pvp-f"><span>ชื่อ</span><input data-ed="label" maxlength="' + PVP_LIMITS.label + '" placeholder="เช่น ชื่อผู้เล่น"></label>'
       + '<label class="pvp-f"><span>โน้ตเฟสนี้</span><textarea data-ed="note" rows="3" maxlength="' + PVP_LIMITS.note + '" placeholder="เช่น ไปสตันฮีลเลอร์"></textarea></label>'
+      + '<div class="pvp-f"><span>ระยะสกิลบนแผนที่ (เฟสนี้)</span><div class="pvp-sk-list" data-ed="sklist"></div>'
+      + '<div class="pvp-sk-pick" data-ed="skpick">' + pvpSkillsOf(h.cls).map(s => '<button type="button" data-sk="' + s.id + '" title="' + pvpEsc(s.name + (s.passive ? " (passive)" : "")) + '"><img src="' + (SKILL_ICONS[s.icon] || "") + '" alt=""></button>').join("") + '</div></div>'
       + '<div class="pvp-ed-row"><button type="button" class="pvp-btn" data-ed="side">' + (h.side === 1 ? "ย้ายไปฝ่ายศัตรู" : "ย้ายไปฝ่ายเรา") + '</button>'
       + '<button type="button" class="pvp-btn pvp-del" data-ed="del" title="ลบ (Delete)">ลบ</button></div>', { x: cx, y: cy }, "pvp-pop-ed");
-    const inLabel = p.querySelector('[data-ed="label"]'), inNote = p.querySelector('[data-ed="note"]');
+    const inLabel = p.querySelector('[data-ed="label"]'), inNote = p.querySelector('[data-ed="note"]'), skList = p.querySelector('[data-ed="sklist"]');
+    const myskills = () => (ph().skills || {})[id] || [];
+    const drawSk = () => {
+      skList.innerHTML = myskills().map(([cid, ang], i) => { const s = SKILLS.find(x => x.id === cid) || {};
+        return '<div class="pvp-sk-row" data-i="' + i + '"><img src="' + (SKILL_ICONS[s.icon] || "") + '" alt=""><span>' + pvpEsc(s.name || cid) + '</span>'
+          + '<input type="range" min="0" max="345" step="15" value="' + ang + '" data-ed="skang" title="ทิศ" aria-label="ทิศของ ' + pvpEsc(s.name || cid) + '">'
+          + '<button type="button" class="pvp-btn pvp-del" data-ed="skdel" title="เอาออก" aria-label="เอาออก">×</button></div>'; }).join("") || '<p class="pvp-empty">คลิกไอคอนสกิลด้านล่างเพื่อแสดงระยะ</p>';
+      p.querySelectorAll("[data-sk]").forEach(b => b.classList.toggle("is-on", myskills().some(x => x[0] === b.dataset.sk)));
+    };
+    drawSk();
+    // a new skill faces the nearest enemy hero in this phase (in metres), else straight up
+    const faceEnemy = () => { const me = ph().pos[id], bx = M().box, W = bx[2] - bx[0], Hh = bx[3] - bx[1]; let best = null, bd = 1e9;
+      for (const o of plan.heroes){ if (o.side === h.side) continue; const q = ph().pos[o.id]; const dx = (q[0] - me[0]) * W, dy = (q[1] - me[1]) * Hh, d = Math.hypot(dx, dy); if (d < bd){ bd = d; best = [dx, dy]; } }
+      return best ? Math.round(((Math.atan2(best[0], -best[1]) * 180 / Math.PI + 360) % 360) / 15) * 15 % 360 : 0; };
+    let angBefore = null;
+    skList.addEventListener("input", (e) => { const r = e.target.closest('[data-ed="skang"]'); if (!r) return; if (angBefore === null) angBefore = snap();
+      const i = +r.closest(".pvp-sk-row").dataset.i; myskills()[i][1] = +r.value; place(); });
+    skList.addEventListener("change", (e) => { if (e.target.closest('[data-ed="skang"]') && angBefore !== null){ if (angBefore !== snap()) push(angBefore); angBefore = null; save(); } });
     inLabel.value = h.label; inNote.value = ph().notes[id] || "";
     let before = null;
     const begin = () => { before = snap(); };
@@ -33795,10 +33870,18 @@ function mountPvpPlanner(root){
       if (!act) return;
       if (act.ed === "side"){ change(() => { h.side = h.side === 1 ? 2 : 1; }); closePop(); }
       if (act.ed === "del") removeHero(id);
+      if (act.ed === "skdel"){ const i = +e.target.closest(".pvp-sk-row").dataset.i; change(() => { const l = myskills(); l.splice(i, 1); if (!l.length) delete ph().skills[id]; }); drawSk(); }
+    });
+    p.querySelector('[data-ed="skpick"]').addEventListener("click", (e) => {
+      const b = e.target.closest("[data-sk]"); if (!b) return; e.stopPropagation();
+      const have = myskills().findIndex(x => x[0] === b.dataset.sk);
+      if (have >= 0) change(() => { const l = myskills(); l.splice(have, 1); if (!l.length) delete ph().skills[id]; });   // a second click takes it off
+      else if (myskills().length < PVP_LIMITS.skills) change(() => { ph().skills = ph().skills || {}; (ph().skills[id] = ph().skills[id] || []).push([b.dataset.sk, faceEnemy()]); });
+      drawSk();
     });
   }
   function removeHero(id){
-    change(() => { plan.heroes = plan.heroes.filter(h => h.id !== id); plan.phases.forEach(q => { delete q.pos[id]; delete q.notes[id]; }); });
+    change(() => { plan.heroes = plan.heroes.filter(h => h.id !== id); plan.phases.forEach(q => { delete q.pos[id]; delete q.notes[id]; if (q.skills) delete q.skills[id]; }); });
     sel = null; closePop(); draw();
   }
   function openSlots(btn){
@@ -33943,7 +34026,7 @@ function mountPvpPlanner(root){
     if (k === "present") setPresent(true);
     if (k === "exit") setPresent(false);
     if (k === "zoom") fitView();
-    if (k === "padd" && plan.phases.length < PVP_LIMITS.phases){ setPlaying(false); finishAnim(); change(() => { plan.phases.splice(cur + 1, 0, { name: "", pos: JSON.parse(JSON.stringify(ph().pos)), notes: {} }); cur++; }); }   // positions copied, notes start empty (they are per phase)
+    if (k === "padd" && plan.phases.length < PVP_LIMITS.phases){ setPlaying(false); finishAnim(); change(() => { plan.phases.splice(cur + 1, 0, { name: "", pos: JSON.parse(JSON.stringify(ph().pos)), notes: {}, skills: {} }); cur++; }); }   // positions copied, notes start empty (they are per phase)
     if (k === "split"){ ui.split = !ui.split; pvpSave(PVP_UI_KEY, ui); lines = []; pending = null; draw(); fitView(); }
     if (k === "notes"){ ui.notes = !ui.notes; pvpSave(PVP_UI_KEY, ui); draw(); }
     if (k === "pdel" && plan.phases.length > 1){ setPlaying(false); finishAnim(); } if (k === "pdel" && plan.phases.length > 1) change(() => { plan.phases.splice(cur, 1); cur = Math.min(cur, plan.phases.length - 1); });
@@ -42012,6 +42095,7 @@ mountMenuThanks($("#launch"));   // ขอบคุณผู้ร่วมส�
 const CHANGELOG_DATA = {
   recent30Days: CHANGELOG_ARCHIVE.recent30Days,
   entries: [
+    ["2026-12-03T05:42:49Z", "feat(bible): วางกลยุทธ์ PVP แสดงระยะสกิลจริงบนแผนที่ เลือกสกิลของฮีโร่ได้สูงสุด 4 สกิลต่อเฟส หมุนทิศได้ ขนาดตรงตามเมตรในเกม"],
     ["2026-12-03T04:48:27Z", "feat(bible): ภาพเมนูวางกลยุทธ์ PVP ซูมเข้าใกล้ป้อม Guild War มากขึ้น ขอบจางกลืนกับพื้นหลัง"],
     ["2026-12-03T04:41:33Z", "feat(bible): วางกลยุทธ์ PVP ภาพเมนูใหม่ ทัพปะทะ (ฮีโร่เดินตามเส้นทางจริงและปะทะกันใน Guild War) แบ่งแผนที่ Victory Bridge วางเคียงกัน และไอคอนบนแผนที่ปรับขนาดตามการซูม"],
     ["2026-12-03T04:09:02Z", "feat(bible): วางกลยุทธ์ PVP แสดงสิ่งก่อสร้างภารกิจ (แกนหลัก หอคอย Life Tower ประตู) ด้วยไอคอนจากเกม ปุ่มเฟสแบบแท็บ ปุ่มไอคอน และขนาดฮีโร่ปรับตามการซูมบางส่วน"],
