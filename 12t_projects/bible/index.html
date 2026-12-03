@@ -8625,12 +8625,13 @@
   .pvp-gap{flex:1}
   .pvp-map{font:inherit; font-size:15px; font-weight:700; padding:4px 2px; border:0; border-bottom:2px solid var(--gold); border-radius:0; background:transparent; color:var(--gold); cursor:pointer}
   .pvp-map option{background:var(--panel); color:var(--text)}
-  .pvp-layers{display:flex; gap:5px; flex-wrap:wrap}
+  .pvp-layers{display:flex; align-items:center; gap:4px 16px; flex-wrap:wrap}
   .pvp-lay{display:flex; align-items:center; gap:5px; padding:3px 2px; border:0; background:none; color:var(--text); font:inherit; font-size:12.5px; cursor:pointer; transition:transform .15s, opacity .15s}
   .pvp-lay:hover{transform:translateY(-1px)}
   .pvp-lay.is-off{opacity:.4}
-  .pvp-sw{width:14px; height:14px; display:grid; place-items:center}
-  .pvp-sw img{max-width:14px; max-height:14px}
+  .pvp-sw{flex:none; width:20px; height:20px; display:grid; place-items:center}   /* every swatch in the same 20 px box, so labels line up (user 2026-12-03) */
+  .pvp-sw img{max-width:20px; max-height:20px; display:block}
+  .pvp-sw img.pvp-sw-av{width:20px; height:20px; border-radius:50%; object-fit:cover}
   .pvp-sw .pvp-mk{position:static; transform:none}
 
   .pvp-chk{display:flex; align-items:center; gap:5px; font-size:13px; color:var(--text); cursor:pointer; user-select:none}
@@ -8672,12 +8673,12 @@
   /* hero tokens: the class face in a side-coloured ring, name under, the phase note over it; same size at every zoom */
   .pvp{--tk:46px}
   .pvp-tk{position:absolute; left:0; top:0; width:0; height:0; pointer-events:none}
-  .pvp-face{position:absolute; left:calc(var(--tk) / -2); top:calc(var(--tk) / -2); width:var(--tk); height:var(--tk); border-radius:50%; overflow:hidden; box-sizing:border-box; border:4px solid #3d7bff; background:#0d0c0a; box-shadow:0 0 0 2px #000, 0 3px 8px rgba(0,0,0,.6); pointer-events:auto; cursor:grab; transition:transform .12s}
+  .pvp-face{position:absolute; left:calc(var(--tk) / -2); top:calc(var(--tk) / -2); width:var(--tk); height:var(--tk); border-radius:50%; overflow:hidden; box-sizing:border-box; border:calc(2px + var(--tk) * .045) solid #3d7bff; background:#0d0c0a; box-shadow:0 0 0 2px #000, 0 3px 8px rgba(0,0,0,.6); pointer-events:auto; cursor:grab; transition:transform .12s}
   .pvp-tk.s2 .pvp-face{border-color:#ff5a4e}
   .pvp-face img{width:100%; height:100%; display:block; object-fit:cover; transform:scale(1.12)}
   .pvp-face:hover{transform:translateY(-2px)}
   .pvp-tk.is-sel .pvp-face{outline:2px solid var(--gold); outline-offset:2px}
-  .pvp-name{position:absolute; left:0; top:calc(var(--tk) / 2 + 2px); transform:translateX(-50%); white-space:nowrap; font-size:13px; font-weight:700; color:#fff; padding:1px 6px; border-radius:4px; background:rgba(0,0,0,.7); pointer-events:auto}
+  .pvp-name{position:absolute; left:0; top:calc(var(--tk) / 2 + 2px); transform:translateX(-50%); white-space:nowrap; font-size:calc(9px + var(--tk) * .09); font-weight:700; color:#fff; padding:1px 6px; border-radius:4px; background:rgba(0,0,0,.7); pointer-events:auto}
   .pvp-tk.s1 .pvp-name{box-shadow:inset 0 -2px #3d7bff}.pvp-tk.s2 .pvp-name{box-shadow:inset 0 -2px #ff5a4e}
   .pvp-note{position:absolute; left:0; bottom:calc(var(--tk) / 2 + 8px); transform:translateX(-50%); width:max-content; max-width:160px; padding:4px 8px; border-radius:8px; background:#f4ecdc; color:#16130f; font-size:12px; line-height:1.35; white-space:pre-wrap; overflow-wrap:anywhere; box-shadow:0 2px 6px rgba(0,0,0,.5); pointer-events:auto}
   .pvp-note::after{content:""; position:absolute; left:50%; bottom:-5px; margin-left:-5px; border:5px solid transparent; border-bottom:0; border-top-color:#f4ecdc}
@@ -8730,7 +8731,7 @@
   .pvp-msg{color:var(--gold); font-size:12px}
   /* present mode: the map alone, bigger tokens, ← → step the phases, Esc leaves */
   html.tool-pvp-present .hub-bar{display:none}
-  html.tool-pvp-present .pvp{position:fixed; inset:0; z-index:900; height:100dvh; background:#0d0c0a; --tk:58px}
+  html.tool-pvp-present .pvp{position:fixed; inset:0; z-index:900; height:100dvh; background:#0d0c0a}
   html.tool-pvp-present .pvp-hint{display:none}
   html.tool-pvp-present .pvp-top{position:absolute; top:0; left:0; right:0; z-index:4; justify-content:center; background:none; border:0; pointer-events:none}
   html.tool-pvp-present .pvp-top > :not(.pvp-phasebar){display:none}
@@ -8758,6 +8759,13 @@
   .pvp-mk-tower.t1{background:#3d7bff}.pvp-mk-tower.t2{background:#ff5a4e}
   .pvp-mk-statue{width:13px; height:13px; margin:-6.5px 0 0 -6.5px; border-radius:3px 3px 50% 50%; background:#e8dcc4}
   .pvp-mk-totem{width:10px; height:16px; margin:-8px 0 0 -5px; border-radius:2px; background:#ff9a3c}
+  .pvp-note{font-size:calc(9px + var(--tk) * .07)}   /* name, note and ring follow the token size a little (user 2026-12-03) */
+  .pvp-lay{gap:6px; line-height:1}
+  /* mission structures: the game's target avatar in a ring of the team's colour */
+  .pvp-mk.is-av{width:28px; height:28px; margin:-14px 0 0 -14px; border-radius:50%; overflow:hidden; border:2px solid #e8dcc4; background:#0d0c0a; box-shadow:0 0 0 1.5px #000, 0 2px 5px rgba(0,0,0,.6)}
+  .pvp-mk.is-av.t1{border-color:#3d7bff}.pvp-mk.is-av.t2{border-color:#ff5a4e}
+  .pvp-mk.is-av img{width:100%; height:100%; display:block; object-fit:cover}
+  .pvp-mk-core.is-av{width:34px; height:34px; margin:-17px 0 0 -17px; border-width:3px}
   @media (min-width:901px){ html.tool-tab .stage{padding-top:20px; padding-bottom:0} }
   .tt{display:flex; flex-direction:column; gap:10px; color:var(--text)}
   .tt-head{display:flex; align-items:flex-end; justify-content:space-between; gap:8px 20px; flex-wrap:wrap}
@@ -9064,7 +9072,7 @@
   </div>
 </div>
 
-<script src="assets.js?v=01cf55bc99" id="bibleAssets"></script>
+<script src="assets.js?v=97093cbd13" id="bibleAssets"></script>
 <script>
 const BIBLE_ASSETS_IN = typeof BIBLE_ASSETS === "object" && BIBLE_ASSETS ? BIBLE_ASSETS : {};   // assets.js (scripts/bible_assets.js); {} when it did not load
 if (!Object.keys(BIBLE_ASSETS_IN).length) console.warn("assets.js did not load: icons, art, 3D previews and sounds are missing");
@@ -33414,17 +33422,19 @@ const TOOLS = [
 const PVP_MAPS = {
   M981: {"name":"Fire Arena","img":"M981","box":[-36,-36,36,36],"marks":[["spawn",0.5405,0.5373],["spawn",0.4575,0.463],["spawn",0.4563,0.536],["spawn",0.5416,0.4642],["spawn",0.5547,0.5004],["spawn",0.4433,0.4998],["spawn",0.5,0.4444],["spawn",0.4985,0.5559],["start",0.3333,0.5],["start",0.6667,0.5],["spawn",0.5,0.5],["totem",0.5,0.9417]],"w":2048,"h":2048},
   M982: {"name":"Battle Colosseum","img":"M982","box":[-42,-17,42,67],"marks":[["spawn",0.6053,0.3941],["spawn",0.6428,0.462],["spawn",0.6425,0.5374],["spawn",0.6038,0.6024],["spawn",0.5382,0.6411],["spawn",0.4629,0.6399],["spawn",0.3993,0.6011],["spawn",0.3593,0.5373],["spawn",0.3588,0.4624],["spawn",0.3966,0.396],["spawn",0.46,0.3523],["spawn",0.5407,0.3476],["start",0.3214,0.5357],["start",0.6786,0.5357],["start",0.3214,0.4643],["start",0.6786,0.4643],["start",0.3333,0.5],["start",0.6667,0.5]],"w":2048,"h":2048},
-  M983: {"name":"Crystal Defense","img":"M983","box":[-125,-170,125,215],"marks":[["start",0.4741,0.941],["start",0.5297,0.066],["start",0.5142,0.9413],["start",0.4944,0.0653],["start",0.4856,0.9353],["start",0.5237,0.0736],["start",0.505,0.9359],["start",0.5017,0.0727],["start",0.4954,0.9339],["start",0.5133,0.0764],["spawn",0.468,0.8599],["spawn",0.468,0.8703],["spawn",0.54,0.8599],["spawn",0.54,0.8703],["spawn",0.476,0.1377],["spawn",0.476,0.1481],["spawn",0.548,0.1377],["spawn",0.548,0.1481],["pillar",0.5,0.5273],["altar",0.516,0.0649],["altar",0.4948,0.9432],["tower",0.4312,0.8197]],"w":1330,"h":2048},
+  M983: {"name":"Crystal Defense","img":"M983","box":[-125,-170,125,215],"marks":[["tower",0.4778,0.169,1,"GuardTower1"],["tower",0.5455,0.169,1,"GuardTower1"],["tower",0.5311,0.8434,2,"GuardTower2"],["tower",0.4721,0.8434,2,"GuardTower2"],["core",0.512,0.1426,1,"ManaCore1"],["core",0.5019,0.8649,2,"ManaCore2"],["tower",0.2573,0.8457,2,"GuardTower2"],["tower",0.0593,0.6519,2,"GuardTower2"],["tower",0.9322,0.6585,2,"GuardTower2"],["tower",0.7368,0.8435,2,"GuardTower2"],["tower",0.3188,0.7946,2,"GuardTower2"],["tower",0.686,0.7993,2,"GuardTower2"],["tower",0.14,0.6519,2,"GuardTower2"],["tower",0.86,0.6553,2,"GuardTower2"],["tower",0.2683,0.17,1,"GuardTower1"],["tower",0.05,0.3894,1,"GuardTower1"],["tower",0.8067,0.1854,1,"GuardTower1"],["tower",0.9469,0.4006,1,"GuardTower1"],["tower",0.3094,0.2253,1,"GuardTower1"],["tower",0.14,0.3894,1,"GuardTower1"],["tower",0.7352,0.227,1,"GuardTower1"],["tower",0.86,0.4006,1,"GuardTower1"],["start",0.4741,0.941],["start",0.5297,0.066],["start",0.5142,0.9413],["start",0.4944,0.0653],["start",0.4856,0.9353],["start",0.5237,0.0736],["start",0.505,0.9359],["start",0.5017,0.0727],["start",0.4954,0.9339],["start",0.5133,0.0764],["spawn",0.468,0.8599],["spawn",0.468,0.8703],["spawn",0.54,0.8599],["spawn",0.54,0.8703],["spawn",0.476,0.1377],["spawn",0.476,0.1481],["spawn",0.548,0.1377],["spawn",0.548,0.1481],["pillar",0.5,0.5273],["altar",0.516,0.0649],["altar",0.4948,0.9432]],"w":1330,"h":2048},
   M984: {"name":"Steel Chaos","img":"M984","box":[-88,-88,88,88],"marks":[["turret",0.7074,0.733],["turret",0.6861,0.733],["turret",0.3886,0.7329],["turret",0.4102,0.733],["turret",0.733,0.5909],["turret",0.733,0.6108],["turret",0.733,0.3136],["turret",0.733,0.2926],["turret",0.2935,0.2639],["turret",0.315,0.2639],["turret",0.613,0.2639],["turret",0.5915,0.2639],["turret",0.267,0.4099],["turret",0.267,0.3884],["turret",0.267,0.6864],["turret",0.267,0.7079],["gate",0.7159,0.5],["gate",0.5,0.2841],["gate",0.2841,0.5],["gate",0.4489,0.7699],["gate",0.5511,0.7699],["gate",0.7699,0.5511],["gate",0.5511,0.2301],["gate",0.7699,0.4489],["gate",0.4489,0.2301],["gate",0.2301,0.4489],["gate",0.2301,0.5511],["gate",0.5,0.7159],["switch",0.4933,0.7994],["switch",0.8011,0.5],["switch",0.5,0.1989],["switch",0.1989,0.5],["switch",0.4318,0.7386],["switch",0.5682,0.7386],["switch",0.7386,0.5682],["switch",0.7386,0.4318],["switch",0.5682,0.2614],["switch",0.4318,0.2614],["switch",0.2614,0.4318],["switch",0.2614,0.5682],["switch",0.5,0.5],["start",0.9318,0.9318],["start",0.9432,0.9205],["start",0.9205,0.9432],["start",0.9205,0.0568],["start",0.9432,0.0795],["start",0.9318,0.0682],["start",0.0682,0.0682],["start",0.0568,0.0795],["start",0.0795,0.0568],["start",0.0795,0.9432],["start",0.0568,0.9205],["start",0.0682,0.9318]],"w":2048,"h":2048},
-  M985: {"name":"Desolate War","img":"M985","box":[-75,-180,75,180],"marks":[["start",0.531,0.0663],["start",0.5139,0.0657],["start",0.5484,0.0655],["start",0.5023,0.058],["start",0.5627,0.0557],["start",0.52,0.0566],["start",0.5408,0.0562],["start",0.4471,0.9443],["start",0.4667,0.9439],["start",0.4283,0.9447],["start",0.4843,0.9427],["start",0.4386,0.9349],["start",0.4731,0.9349],["start",0.456,0.9342],["flag",0.9,0.2778],["flag",0.1,0.7222],["flag",0.8743,0.6278],["flag",0.127,0.3722],["flag",0.52,0.4917],["altar",0.4574,0.9505],["altar",0.5292,0.0495]],"w":853,"h":2048},
+  M985: {"name":"Desolate War","img":"M985","box":[-75,-180,75,180],"marks":[["tower",0.508,0.947,1,"GuardTower1"],["tower",0.4674,0.0559,2,"GuardTower2"],["tower",0.6495,0.1144,2,"GuardTower2"],["tower",0.3641,0.1397,2,"GuardTower2"],["lifetower",0.4666,0.9001,1,"LifeTower1"],["tower",0.6187,0.8717,1,"GuardTower1"],["tower",0.3414,0.8832,1,"GuardTower1"],["lifetower",0.5333,0.1,2,"LifeTower2"],["start",0.531,0.0663],["start",0.5139,0.0657],["start",0.5484,0.0655],["start",0.5023,0.058],["start",0.5627,0.0557],["start",0.52,0.0566],["start",0.5408,0.0562],["start",0.4471,0.9443],["start",0.4667,0.9439],["start",0.4283,0.9447],["start",0.4843,0.9427],["start",0.4386,0.9349],["start",0.4731,0.9349],["start",0.456,0.9342],["flag",0.9,0.2778],["flag",0.1,0.7222],["flag",0.8743,0.6278],["flag",0.127,0.3722],["flag",0.52,0.4917],["altar",0.4574,0.9505],["altar",0.5292,0.0495]],"w":853,"h":2048},
   M986: {"name":"Fallen Shadow","img":"M986","box":[-78,-79,78,75],"marks":[["start",0.7782,0.8439],["start",0.9394,0.5799],["warp",0.4623,0.3834],["warp",0.5948,0.4326],["warp",0.4051,0.4326],["start",0.0605,0.5794],["start",0.2212,0.8434],["start",0.359,0.0553],["start",0.8826,0.2492],["warp",0.5373,0.3833],["start",0.944,0.5543],["warp",0.5001,0.5974],["start",0.4872,0.9416],["start",0.1172,0.2495],["start",0.056,0.5539],["warp",0.3935,0.5104],["start",0.6643,0.0638],["start",0.5128,0.9416],["start",0.3349,0.0641],["warp",0.4297,0.5713],["warp",0.6079,0.5026],["start",0.1044,0.272],["start",0.8954,0.2717],["start",0.2016,0.8267],["start",0.6401,0.055],["warp",0.5706,0.5712],["start",0.7979,0.8272],["mirror",0.6674,0.0236],["mirror",0.814,0.8643],["mirror",0.1856,0.864],["tower",0.5,0.487],["mirror",0.9797,0.5731],["mirror",0.0205,0.5744],["mirror",0.5,0.9805],["mirror",0.9217,0.24],["mirror",0.3347,0.0228],["mirror",0.0776,0.2411]],"w":2048,"h":2022},
-  M987: {"name":"Victory Bridge","img":"M987","box":[-60,-350,60,350],"marks":[["respawn",0.45,0.9657,2],["respawn",0.55,0.0286,1],["respawn",0.475,0.9629,2],["start",0.525,0.8457,2],["start",0.5,0.8429,2],["start",0.475,0.1543,1],["start",0.55,0.1514,1],["respawn",0.475,0.9686,2],["respawn",0.5,0.04,1],["respawn",0.4167,0.9714,2],["respawn",0.5,0.96,2],["start",0.525,0.8514,2],["respawn",0.475,0.0371,1],["respawn",0.525,0.0314,1],["start",0.5,0.1514,1],["start",0.55,0.8486,2],["respawn",0.45,0.9714,2],["respawn",0.5833,0.0286,1],["respawn",0.525,0.0371,1],["respawn",0.5,0.0343,1],["respawn",0.475,0.0314,1],["start",0.525,0.1543,1],["start",0.45,0.8486,2],["respawn",0.55,0.9657,2],["start",0.525,0.1486,1],["start",0.45,0.8543,2],["start",0.475,0.8514,2],["respawn",0.5,0.9657,2],["start",0.5,0.1571,1],["respawn",0.525,0.9686,2],["respawn",0.525,0.9629,2],["start",0.5,0.8486,2],["respawn",0.45,0.0343,1],["start",0.55,0.1457,1],["start",0.475,0.8457,2],["start",0.5,0.8543,2],["start",0.475,0.1486,1],["respawn",0.55,0.0343,1],["start",0.5,0.1457,1],["start",0.45,0.1514,1],["altar",0.5,0.9714],["altar",0.5,0.0286],["tower",0.5,0.4429,1],["tower",0.5,0.3286,1],["tower",0.5,0.2143,1],["tower",0.5,0.5571,2],["tower",0.5,0.6714,2],["tower",0.5,0.7857,2],["statue",0.5,0.1143],["statue",0.5,0.8857]],"w":351,"h":2048},
-  M988: {"name":"Guild War","img":"M988","box":[-125,-205,130,205],"marks":[["start",0.8393,0.9339],["start",0.2788,0.0462],["switch",0.4902,0.7854],["flag",0.1765,0.3868],["start",0.7658,0.94],["switch",0.8902,0.6266],["start",0.5444,0.9547],["start",0.547,0.0372],["start",0.3592,0.9488],["flag",0.4902,0.2815],["switch",0.4902,0.2146],["start",0.4824,0.0394],["start",0.697,0.0442],["start",0.2044,0.0656],["flag",0.6063,0.5683],["flag",0.1812,0.6424],["flag",0.8039,0.6132],["gate",0.0874,0.3734],["start",0.7621,0.0488],["start",0.4861,0.9594],["switch",0.8165,0.2378],["start",0.3489,0.0418],["start",0.9207,0.9243],["start",0.227,0.9454],["start",0.1706,0.9319],["flag",0.4902,0.7185],["start",0.6935,0.9378],["gate",0.8929,0.6266],["start",0.4227,0.9553],["gate",0.4902,0.2103],["gate",0.1639,0.7656],["gate",0.4902,0.7897],["start",0.6154,0.9443],["flag",0.7992,0.3576],["start",0.6266,0.0394],["flag",0.3741,0.4317],["gate",0.8165,0.2344],["start",0.9217,0.0729],["start",0.131,0.0829],["start",0.2903,0.9507],["switch",0.0902,0.3734],["start",0.83,0.0528],["switch",0.1639,0.7622],["start",0.4151,0.039]],"w":1274,"h":2048},
+  M987: {"name":"Victory Bridge","img":"M987","box":[-60,-350,60,350],"marks":[["core",0.5,0.0714,1,"VictoryCore_b"],["tower",0.5,0.4429,1,"VictoryTower_b"],["tower",0.5,0.6714,2,"VictoryTower_r"],["core",0.5,0.9286,2,"VictoryCore_r"],["tower",0.5,0.7857,2,"VictoryTower_r"],["tower",0.5,0.5571,2,"VictoryTower_r"],["tower",0.5,0.3286,1,"VictoryTower_b"],["tower",0.5,0.2143,1,"VictoryTower_b"],["respawn",0.45,0.9657,2],["respawn",0.55,0.0286,1],["respawn",0.475,0.9629,2],["start",0.525,0.8457,2],["start",0.5,0.8429,2],["start",0.475,0.1543,1],["start",0.55,0.1514,1],["respawn",0.475,0.9686,2],["respawn",0.5,0.04,1],["respawn",0.4167,0.9714,2],["respawn",0.5,0.96,2],["start",0.525,0.8514,2],["respawn",0.475,0.0371,1],["respawn",0.525,0.0314,1],["start",0.5,0.1514,1],["start",0.55,0.8486,2],["respawn",0.45,0.9714,2],["respawn",0.5833,0.0286,1],["respawn",0.525,0.0371,1],["respawn",0.5,0.0343,1],["respawn",0.475,0.0314,1],["start",0.525,0.1543,1],["start",0.45,0.8486,2],["respawn",0.55,0.9657,2],["start",0.525,0.1486,1],["start",0.45,0.8543,2],["start",0.475,0.8514,2],["respawn",0.5,0.9657,2],["start",0.5,0.1571,1],["respawn",0.525,0.9686,2],["respawn",0.525,0.9629,2],["start",0.5,0.8486,2],["respawn",0.45,0.0343,1],["start",0.55,0.1457,1],["start",0.475,0.8457,2],["start",0.5,0.8543,2],["start",0.475,0.1486,1],["respawn",0.55,0.0343,1],["start",0.5,0.1457,1],["start",0.45,0.1514,1],["altar",0.5,0.9714],["altar",0.5,0.0286]],"w":351,"h":2048},
+  M988: {"name":"Guild War","img":"M988","box":[-125,-205,130,205],"marks":[["gate",0.8863,0.422,0,"WarGate"],["gate",0.3902,0.2768,0,"WarGate"],["gate",0.6514,0.422,0,"WarGate"],["gate",0.374,0.4831,0,"WarGate"],["gate",0.8228,0.5315,0,"WarGate"],["gate",0.4694,0.5779,0,"WarGate"],["gate",0.1576,0.4682,0,"WarGate"],["gate",0.6064,0.5169,0,"WarGate"],["gate",0.3279,0.5781,0,"WarGate"],["gate",0.5871,0.3012,0,"WarGate"],["gate",0.5111,0.422,0,"WarGate"],["gate",0.4513,0.3378,0,"WarGate"],["gate",0.7188,0.3012,0,"WarGate"],["gate",0.5289,0.662,0,"WarGate"],["gate",0.5894,0.7232,0,"WarGate"],["gate",0.8282,0.4583,0,"WarGate"],["gate",0.5286,0.6147,0,"WarGate"],["gate",0.2626,0.6989,0,"WarGate"],["gate",0.1909,0.3129,0,"WarGate"],["gate",0.7896,0.6876,0,"WarGate"],["gate",0.1522,0.541,0,"WarGate"],["gate",0.094,0.578,0,"WarGate"],["gate",0.3916,0.6989,0,"WarGate"],["gate",0.4513,0.3855,0,"WarGate"],["start",0.8393,0.9339],["start",0.2788,0.0462],["switch",0.4902,0.7854],["flag",0.1765,0.3868],["start",0.7658,0.94],["switch",0.8902,0.6266],["start",0.5444,0.9547],["start",0.547,0.0372],["start",0.3592,0.9488],["flag",0.4902,0.2815],["switch",0.4902,0.2146],["start",0.4824,0.0394],["start",0.697,0.0442],["start",0.2044,0.0656],["flag",0.6063,0.5683],["flag",0.1812,0.6424],["flag",0.8039,0.6132],["start",0.7621,0.0488],["start",0.4861,0.9594],["switch",0.8165,0.2378],["start",0.3489,0.0418],["start",0.9207,0.9243],["start",0.227,0.9454],["start",0.1706,0.9319],["flag",0.4902,0.7185],["start",0.6935,0.9378],["start",0.4227,0.9553],["start",0.6154,0.9443],["flag",0.7992,0.3576],["start",0.6266,0.0394],["flag",0.3741,0.4317],["start",0.9217,0.0729],["start",0.131,0.0829],["start",0.2903,0.9507],["switch",0.0902,0.3734],["start",0.83,0.0528],["switch",0.1639,0.7622],["start",0.4151,0.039]],"w":1274,"h":2048},
   M991: {"name":"Championship Arena","img":"M982","box":[-42,-17,42,67],"marks":[["start",0.7027,0.4414],["start",0.7021,0.5724],["start",0.6787,0.477],["start",0.6784,0.5485],["start",0.6667,0.5119],["start",0.2979,0.4395],["start",0.2973,0.5705],["start",0.3216,0.4753],["start",0.3212,0.5468],["start",0.3333,0.5119],["start",0.5,0.3078]],"w":2048,"h":2048}
 };
 const PVP_MAP_ORDER = ["M988", "M987", "M985", "M983", "M984", "M986", "M982", "M991", "M981"];
-const PVP_LAYERS = [["start", "จุดเกิด"], ["respawn", "จุดเกิดใหม่"], ["spawn", "จุดมอนสเตอร์"], ["altar", "Life Altar"], ["pillar", "Mana Pillar"],
-  ["flag", "ธง"], ["gate", "ประตู"], ["switch", "สวิตช์"], ["turret", "ป้อมปืน"], ["tower", "หอคอย"], ["statue", "รูปปั้น"], ["totem", "โทเท็ม"], ["mirror", "กระจก"], ["warp", "จุดวาร์ป"]];
+// core / tower / lifetower / gate also come from the scene's Teams/ units: the mission's own structures (user 2026-12-03), drawn with the game's
+// target avatars (TOOL_ART.PvpAv<name>, gamegui/icons/targetavatar/structure) in a team-coloured ring; mark[4] names the avatar
+const PVP_LAYERS = [["start", "จุดเกิด"], ["respawn", "จุดเกิดใหม่"], ["spawn", "จุดมอนสเตอร์"], ["core", "แกนหลัก"], ["tower", "หอคอย"], ["lifetower", "Life Tower"],
+  ["altar", "Life Altar"], ["pillar", "Mana Pillar"], ["flag", "ธง"], ["gate", "ประตู"], ["switch", "สวิตช์"], ["turret", "ป้อมปืน"], ["mirror", "กระจก"], ["warp", "จุดวาร์ป"], ["totem", "โทเท็ม"]];
 const PVP_ICON = { altar: "PvpIconAltar", pillar: "PvpIconPillar", flag: "PvpIconFlag" };   // the game's own map icons (gamegui/icons/map)
 const PVP_KEY = "12t-bible-pvp-plan", PVP_SLOTS_KEY = "12t-bible-pvp-slots", PVP_UI_KEY = "12t-bible-pvp-ui", PVP_CODE_PREFIX = "PV1";
 // generic line icons (user 2026-12-03: icons instead of words where they fit); every icon button keeps its words as title + aria-label
@@ -33515,6 +33525,7 @@ function mountPvpPlanner(root){
   let plan = pvpClean(pvpLoad(PVP_KEY, null));
   let cur = 0, undo = [], measuring = false, lines = [], pending = null, hover = null, sel = null, anim = null, playing = false;
   const view = { s: 1, tx: 0, ty: 0, fit: 1, user: false };
+  let tk = 46;   // token size on screen, set in place()
 
   root.innerHTML = '<div class="pvp">'
     + '<div class="pvp-top">'
@@ -33600,7 +33611,9 @@ function mountPvpPlanner(root){
   function drawLayers(){
     const have = new Set(M().marks.map(k => k[0]));
     $p("layers").innerHTML = PVP_LAYERS.filter(([l]) => have.has(l)).map(([l, n]) => {
-      const sw = PVP_ICON[l] && TOOL_ART[PVP_ICON[l]] ? '<img src="' + TOOL_ART[PVP_ICON[l]] + '" alt="">' : '<i class="pvp-mk pvp-mk-' + l + '"></i>';
+      const av = (M().marks.find(k => k[0] === l && k[4]) || [])[4];   // the layer's own avatar on this map, when it has one
+      const sw = av && TOOL_ART["PvpAv" + av] ? '<img class="pvp-sw-av" src="' + TOOL_ART["PvpAv" + av] + '" alt="">'
+        : PVP_ICON[l] && TOOL_ART[PVP_ICON[l]] ? '<img src="' + TOOL_ART[PVP_ICON[l]] + '" alt="">' : '<i class="pvp-mk pvp-mk-' + l + '"></i>';
       return '<button type="button" class="pvp-lay' + (ui.layers.indexOf(l) >= 0 ? " is-off" : "") + '" data-lay="' + l + '" title="แสดง / ซ่อน ' + n + '"><span class="pvp-sw">' + sw + '</span>' + n + '</button>';
     }).join("");
   }
@@ -33611,8 +33624,9 @@ function mountPvpPlanner(root){
     $p("notes").classList.toggle("is-on", !!ui.notes); $p("notes").setAttribute("aria-pressed", ui.notes ? "true" : "false");
     elMarks.innerHTML = m.marks.filter(k => ui.layers.indexOf(k[0]) < 0).map(k => {
       const lab = (PVP_LAYERS.find(l => l[0] === k[0]) || [, k[0]])[1] + (k[3] ? " (ทีม " + k[3] + ")" : "");
-      const inner = PVP_ICON[k[0]] && TOOL_ART[PVP_ICON[k[0]]] ? '<img src="' + TOOL_ART[PVP_ICON[k[0]]] + '" alt="">' : "";
-      return '<i class="pvp-mk pvp-mk-' + k[0] + (inner ? " is-ico" : "") + (k[3] ? " t" + k[3] : "") + '" data-x="' + k[1] + '" data-y="' + k[2] + '" title="' + lab + '">' + inner + '</i>';
+      const avSrc = k[4] && TOOL_ART["PvpAv" + k[4]];
+      const inner = avSrc ? '<img src="' + avSrc + '" alt="">' : PVP_ICON[k[0]] && TOOL_ART[PVP_ICON[k[0]]] ? '<img src="' + TOOL_ART[PVP_ICON[k[0]]] + '" alt="">' : "";
+      return '<i class="pvp-mk pvp-mk-' + k[0] + (avSrc ? " is-av" : inner ? " is-ico" : "") + (k[3] ? " t" + k[3] : "") + '" data-x="' + k[1] + '" data-y="' + k[2] + '" title="' + lab + '">' + inner + '</i>';
     }).join("");
     elTokens.innerHTML = plan.heroes.map(h => {
       const note = ph().notes[h.id];
@@ -33638,6 +33652,11 @@ function mountPvpPlanner(root){
   // every view change: only positions move (the tokens keep their screen size whatever the zoom)
   function place(){
     elImg.style.transform = "translate(" + view.tx + "px," + view.ty + "px) scale(" + view.s + ")";
+    // token size follows the zoom only part way (user 2026-12-03: fixed 46 px was far too big on a zoomed-out 700 m map): 18 px x the square root of
+    // the screen pixels per game metre, 20-64 px, x1.25 in present mode. Zooming in 4x makes tokens 2x bigger, not 4x.
+    const ppm = view.s * M().w / (M().box[2] - M().box[0]), present = document.documentElement.classList.contains("tool-pvp-present");
+    tk = Math.round(Math.min(64, Math.max(20, 18 * Math.sqrt(ppm))) * (present ? 1.25 : 1));
+    root.firstElementChild.style.setProperty("--tk", tk + "px");
     for (const el of elMarks.children){ const [x, y] = toScreen(+el.dataset.x, +el.dataset.y); el.style.transform = "translate(" + x + "px," + y + "px)"; }
     for (const el of elTokens.children){ const p = posOf(+el.dataset.id); if (!p) continue; const [x, y] = toScreen(p[0], p[1]); el.style.transform = "translate(" + x + "px," + y + "px)"; }
     // movement arrows: where each hero stood in the phase before
@@ -33648,8 +33667,8 @@ function mountPvpPlanner(root){
         const p0 = prev.pos[h.id], p1 = ph().pos[h.id];
         if (!p0 || !p1) continue;
         const [x0, y0] = toScreen(p0[0], p0[1]), [x1, y1] = toScreen(p1[0], p1[1]), d = Math.hypot(x1 - x0, y1 - y0);
-        if (d < 30) continue;
-        const k0 = 18 / d, k1 = 1 - 26 / d;   // start outside the old spot, stop at the token's ring
+        if (d < tk * .7) continue;
+        const k0 = (tk * .35 + 2) / d, k1 = 1 - (tk / 2 + 4) / d;   // start outside the old spot, stop at the token's ring
         const seg = '" x1="' + (x0 + (x1 - x0) * k0) + '" y1="' + (y0 + (y1 - y0) * k0) + '" x2="' + (x0 + (x1 - x0) * k1) + '" y2="' + (y0 + (y1 - y0) * k1) + '"';
         a += '<line class="pvp-arrow-halo' + seg + '/><line class="pvp-arrow s' + h.side + seg + ' marker-end="url(#pvpArr' + h.side + ')"/>'   // a dark halo under the dashes: readable on a compressed stream (review 2026-12-03)
           + '<circle class="pvp-ghost s' + h.side + '" cx="' + x0 + '" cy="' + y0 + '" r="7"/>';
@@ -41839,6 +41858,7 @@ mountMenuThanks($("#launch"));   // ขอบคุณผู้ร่วมส�
 const CHANGELOG_DATA = {
   recent30Days: CHANGELOG_ARCHIVE.recent30Days,
   entries: [
+    ["2026-12-03T04:09:02Z", "feat(bible): วางกลยุทธ์ PVP แสดงสิ่งก่อสร้างภารกิจ (แกนหลัก หอคอย Life Tower ประตู) ด้วยไอคอนจากเกม ปุ่มเฟสแบบแท็บ ปุ่มไอคอน และขนาดฮีโร่ปรับตามการซูมบางส่วน"],
     ["2026-12-03T04:02:55Z", "feat(bible): เครื่องมือใหม่ วางกลยุทธ์ PVP แผนที่ PVP ทั้ง 9 แบบมองจากด้านบน วางฮีโร่ทีละเฟส ลูกศรการเคลื่อนที่ วัดระยะ โหมดนำเสนอ บันทึกและแชร์โค้ดแผน"],
     ["2026-11-30T09:19:02Z", "feat(bible): ไกด์อาชีพบนมือถือ ตัวแบ่งหน้าเป็นเส้นทองพร้อมเลขหน้า (หน้า 2, 3, …) แต่ละส่วนจึงไม่ติดกัน"],
     ["2026-11-30T07:56:58Z", "fix(bible): จำนวนผู้อ่านไกด์สำรองสำหรับคนที่บล็อกโฆษณาครบทุกไกด์ รวมไกด์ใหม่ตั้งแต่ #107 (141 ไกด์)"],
